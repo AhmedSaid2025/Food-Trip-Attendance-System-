@@ -1,0 +1,6415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#EACEB7">
+<meta name="description" content="Employee Attendance Management System">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Food Trip Attendance System</title>
+
+<!-- Manifest and Icons -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="https://i.postimg.cc/8cF15jH1/192.png">
+<link rel="apple-touch-icon" href="https://i.postimg.cc/rF0myYnS/180.png">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<style>
+:root {
+  --primary-color: #234f1e;
+  --secondary-color: #f5e6d5;
+  --success-color: #4CAF50;
+  --danger-color: #f44336;
+  --warning-color: #ff9800;
+  --info-color: #2196F3;
+  --text-color: #333;
+  --background-color: #f5e6d5;
+  --card-bg: white;
+  --input-bg: white;
+  --table-row-even: #f8f9fa;
+  --table-row-hover: #e9f7fe;
+  --border-color: #ddd;
+}
+
+[data-theme="dark"] {
+  --primary-color: #3a7d34;
+  --secondary-color: #1a1a1a;
+  --success-color: #388e3c;
+  --danger-color: #d32f2f;
+  --warning-color: #ffa000;
+  --info-color: #1976d2;
+  --text-color: #f0f0f0;
+  --background-color: #121212;
+  --card-bg: #1e1e1e;
+  --input-bg: #2d2d2d;
+  --table-row-even: #2a2a2a;
+  --table-row-hover: #333;
+  --border-color: #444;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.logo {
+  width: 120px;
+  margin: 20px auto;
+  display: block;
+}
+
+button {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  margin: 10px auto;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 16px;
+  min-width: 120px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:hover, button:active {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.hidden {
+  display: none;
+}
+
+#splash-screen {
+  background-color: var(--secondary-color);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  animation: fadeOut 1.5s 5s forwards;
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
+}
+
+.credit {
+  font-size: 12px;
+  color: #555;
+  margin-top: 20px;
+  animation: pulseCredit 2s infinite;
+}
+
+@keyframes pulseCredit {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.app {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.stats-container {
+  margin: 20px auto;
+  padding: 15px;
+  background-color: var(--card-bg);
+  border-radius: 10px;
+  max-width: 300px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+}
+
+.welcome-message {
+  font-size: 18px;
+  color: #2e7d32;
+  margin-bottom: 20px;
+  animation: fadeIn 1s;
+  background-color: #d4edda;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #c3e6cb;
+}
+
+.goodbye-message {
+  font-size: 18px;
+  color: #0c5460;
+  background-color: #d1ecf1;
+  border: 1px solid #bee5eb;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.delete-btn {
+  background-color: var(--danger-color);
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+
+.month-selector {
+  margin: 10px;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  width: 120px;
+  font-size: 14px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.manual-entry {
+  background-color: var(--card-bg);
+  padding: 15px;
+  border-radius: 10px;
+  margin: 20px auto;
+  max-width: 400px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+}
+
+.manual-entry input, .manual-entry select {
+  margin: 5px;
+  padding: 12px;
+  width: 90%;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.user-actions {
+  margin: 20px 0;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 15px 0;
+  gap: 10px;
+}
+
+.status-indicator {
+  height: 15px;
+  width: 15px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.status-checked-in {
+  background-color: var(--success-color);
+}
+
+.status-checked-out {
+  background-color: var(--danger-color);
+}
+
+.user-status {
+  font-weight: bold;
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 5px;
+  background-color: var(--card-bg);
+  font-size: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  background: var(--card-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  font-size: 14px;
+}
+
+th, td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-color);
+}
+
+th {
+  background-color: var(--primary-color);
+  color: white;
+  font-weight: bold;
+}
+
+tr:nth-child(even) {
+  background-color: var(--table-row-even);
+}
+
+tr:hover {
+  background-color: var(--table-row-hover);
+}
+
+.admin-panel {
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-top: 20px;
+}
+
+.admin-section {
+  margin: 20px 0;
+}
+
+.section-title {
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+  display: inline-block;
+  font-size: 18px;
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.work-stats {
+  font-weight: bold;
+  font-size: 1.1em;
+  margin: 5px 0;
+}
+
+.install-btn {
+  background-color: var(--warning-color);
+  margin-top: 20px;
+}
+
+.login-logo {
+  width: 150px;
+  margin: 0 auto 20px;
+  display: block;
+}
+
+.form-control {
+  margin: 10px auto;
+  padding: 12px;
+  width: 80%;
+  max-width: 300px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  display: block;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.remember-me {
+  margin: 15px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remember-me input {
+  margin-right: 8px;
+}
+
+.user-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.user-image-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--primary-color);
+  overflow: hidden;
+  margin-bottom: 15px;
+  background-color: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.user-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.default-user-icon {
+  font-size: 60px;
+  color: #ccc;
+}
+
+.tech-image {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary-color);
+  margin-bottom: 10px;
+}
+
+.tech-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  display: inline-block;
+  text-align: center;
+  width: 200px;
+  position: relative;
+}
+
+.tech-name {
+  font-weight: bold;
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+.tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.tech-action {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.shift-selector {
+  margin: 10px 0;
+  padding: 10px;
+  background: var(--card-bg);
+  border-radius: 8px;
+}
+
+.shift-option {
+  display: inline-block;
+  margin: 5px;
+  padding: 8px 12px;
+  background: var(--input-bg);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.shift-option.selected {
+  background: var(--primary-color);
+  color: white;
+}
+
+.theme-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  z-index: 1000;
+  border: none;
+}
+
+.timezone-info {
+  font-size: 12px;
+  color: var(--text-color);
+  opacity: 0.7;
+  margin-top: 5px;
+}
+
+.device-info {
+  font-size: 12px;
+  color: var(--text-color);
+  opacity: 0.7;
+  margin-top: 5px;
+  padding: 5px;
+  background: var(--card-bg);
+  border-radius: 4px;
+}
+
+.confirmation-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.dialog-content {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 80%;
+  max-height: 80%;
+  overflow: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.dialog-title {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: var(--primary-color);
+  font-weight: bold;
+}
+
+.dialog-message {
+  margin-bottom: 20px;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.dialog-button {
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+}
+
+.dialog-button-primary {
+  background: var(--primary-color);
+  color: white;
+}
+
+.dialog-button-secondary {
+  background: var(--danger-color);
+  color: white;
+}
+
+.shift-summary {
+  margin: 15px 0;
+  padding: 10px;
+  background: var(--card-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.shift-summary-title {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.shift-summary-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+
+.shift-summary-label {
+  font-weight: bold;
+}
+
+.shift-summary-value {
+  color: var(--primary-color);
+}
+
+.device-management {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 500px;
+}
+
+.device-list {
+  margin: 15px 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.device-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.device-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.temporary-access-btn {
+  background-color: var(--warning-color);
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  color: white;
+}
+
+.location-error {
+  color: var(--danger-color);
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.backup-section {
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 500px;
+}
+
+.backup-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.backup-btn {
+  background-color: var(--info-color);
+}
+
+.backup-history {
+  margin-top: 20px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 10px;
+}
+
+.backup-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.backup-item:last-child {
+  border-bottom: none;
+}
+
+.backup-info {
+  flex: 1;
+  text-align: left;
+}
+
+.backup-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.search-container {
+  position: relative;
+  margin-bottom: 15px;
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 5px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 35px 10px 10px;
+  border: none;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  box-sizing: border-box;
+}
+
+.search-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-color);
+}
+
+.backup-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.backup-control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.backup-auto-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: .4s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--primary-color);
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+.backup-time-selector {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.unified-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  margin: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 16px;
+  min-width: 180px;
+}
+
+.unified-button i {
+  font-size: 18px;
+}
+
+.backup-unified-btn {
+  background-color: var(--info-color);
+}
+
+.device-unified-btn {
+  background-color: var(--warning-color);
+}
+
+.unified-content {
+  display: none;
+  background: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 15px auto;
+  max-width: 500px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.unified-content.active {
+  display: block;
+}
+
+.print-btn-container {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.signature-line {
+  margin-top: 50px;
+  border-top: 1px solid #000;
+  width: 200px;
+  display: inline-block;
+  text-align: center;
+  padding-top: 5px;
+}
+
+.datetime-input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.datetime-input input {
+  flex: 1;
+}
+
+.connection-status {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.connection-status.connected {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.connection-status.disconnected {
+  background-color: var(--danger-color);
+  color: white;
+}
+
+.dashboard-stats {
+  background-color: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 15px 0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.dashboard-stat-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-color);
+}
+
+.dashboard-stat-label {
+  font-weight: bold;
+}
+
+.dashboard-stat-value {
+  color: var(--primary-color);
+  font-weight: bold;
+}
+
+.manual-entry-btn {
+  background-color: var(--warning-color);
+}
+
+.print-table {
+  width: 100%;
+  font-size: 12px;
+  border-collapse: collapse;
+}
+
+.print-table th, .print-table td {
+  padding: 6px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.print-table th {
+  background-color: #f2f2f2;
+}
+
+.print-page {
+  page-break-after: always;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.print-page:last-child {
+  page-break-after: auto;
+}
+
+.print-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.print-logo {
+  height: 60px;
+  margin-bottom: 10px;
+}
+
+.print-title {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.print-tech-info {
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.print-tech-image-container {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  border: 2px solid #234f1e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.print-tech-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.print-tech-name {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.print-month-title {
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 10px;
+  padding: 5px;
+  background-color: #f5f5f5;
+}
+
+.print-summary {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+}
+
+.print-summary-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.print-summary-label {
+  font-weight: bold;
+}
+
+.print-summary-value {
+  color: #234f1e;
+}
+
+.print-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 10px;
+  color: #666;
+}
+
+.print-notes {
+  font-size: 10px;
+  margin-top: 5px;
+  color: #666;
+}
+
+.print-absent {
+  color: #f44336;
+}
+
+.print-manual {
+  color: #4CAF50;
+}
+
+/* New styles for admin panel buttons */
+.admin-dashboard-section {
+  margin-bottom: 20px;
+}
+
+.admin-dashboard-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.admin-dashboard-title {
+  color: var(--primary-color);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* New styles for toggleable content */
+.toggle-content {
+  width: 100%;
+  margin-top: 10px;
+  display: none;
+}
+
+.toggle-content.active {
+  display: block;
+}
+
+/* New styles for statistics page */
+.print-stats-page {
+  page-break-after: always;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.print-stats-title {
+  text-align: center;
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #234f1e;
+  font-weight: bold;
+}
+
+.print-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.print-stats-table th, .print-stats-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.print-stats-table th {
+  background-color: #f2f2f2;
+}
+
+.print-notes-section {
+  margin-top: 30px;
+  border: 1px solid #ddd;
+  min-height: 150px;
+  padding: 10px;
+}
+
+.print-signature-section {
+  margin-top: 50px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.print-signature-box {
+  width: 45%;
+  text-align: center;
+}
+
+.print-signature-line {
+  border-top: 1px solid #000;
+  width: 200px;
+  display: inline-block;
+  margin-top: 50px;
+  padding-top: 5px;
+}
+
+/* Styles for leave requests */
+.leave-request-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+  margin-bottom: 5px;
+  border-radius: 5px;
+}
+
+.request-user {
+  font-weight: bold;
+  flex: 1;
+}
+
+.request-dates {
+  flex: 1;
+  text-align: center;
+}
+
+.request-duration {
+  flex: 0.5;
+  text-align: center;
+}
+
+.request-type {
+  flex: 0.8;
+  text-align: center;
+}
+
+.view-btn {
+  background-color: var(--info-color);
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  color: white;
+}
+
+.modal-content {
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--primary-color);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--text-color);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.modal-body {
+  margin-top: 15px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.leave-details {
+  margin-bottom: 20px;
+}
+
+.detail-row {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.detail-label {
+  font-weight: bold;
+  width: 120px;
+}
+
+.detail-value {
+  flex: 1;
+}
+
+.leave-stats {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.stats-label {
+  font-weight: bold;
+}
+
+.stats-value {
+  color: var(--primary-color);
+}
+
+.leave-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.approve-btn {
+  background-color: var(--success-color);
+  padding: 10px 20px;
+}
+
+.reject-btn {
+  background-color: var(--danger-color);
+  padding: 10px 20px;
+}
+
+.print-btn {
+  background-color: var(--info-color);
+  padding: 10px 20px;
+}
+
+.notification-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+
+.notification-content button {
+  margin: 0;
+  padding: 5px;
+  min-width: auto;
+}
+
+.notification-icon {
+  margin-right: 10px;
+  font-size: 20px;
+}
+
+.notification-icon.pending {
+  color: var(--warning-color);
+}
+
+.notification-icon.approved {
+  color: var(--success-color);
+}
+
+.notification-icon.rejected {
+  color: var(--danger-color);
+}
+
+.form-container {
+  background-color: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  resize: vertical;
+  min-height: 80px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+.form-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.submit-btn {
+  background-color: var(--success-color);
+}
+
+.cancel-btn {
+  background-color: var(--danger-color);
+}
+
+.confirm-reject-btn {
+  background-color: var(--danger-color);
+  margin-right: 10px;
+}
+
+.cancel-reject-btn {
+  background-color: var(--info-color);
+}
+
+.user-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  display: inline-block;
+  text-align: center;
+  width: 180px;
+}
+
+.user-card .user-image-container {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  border: 2px solid var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--input-bg);
+}
+
+.user-card .user-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-card .user-name {
+  font-weight: bold;
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+.user-card .user-action {
+  margin-top: 10px;
+}
+
+.leave-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.leave-user-image-container {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  border: 2px solid var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--input-bg);
+}
+
+.leave-user-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leave-user-name {
+  font-weight: bold;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.print-all-leaves-btn {
+  background-color: var(--info-color);
+  margin-bottom: 15px;
+}
+
+.leave-type-selector {
+  margin: 10px 0;
+  padding: 10px;
+  background: var(--card-bg);
+  border-radius: 8px;
+}
+
+.leave-type-option {
+  display: inline-block;
+  margin: 5px;
+  padding: 8px 12px;
+  background: var(--input-bg);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.leave-type-option.selected {
+  background: var(--primary-color);
+  color: white;
+}
+
+/* New styles for dropdown */
+.leave-type-dropdown {
+  position: relative;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.leave-type-dropdown select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+
+.leave-type-dropdown select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* New styles for position display */
+.user-position {
+  font-size: 14px;
+  color: #666;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+.print-position {
+  font-size: 12px;
+  color: #666;
+  margin-top: 3px;
+  font-style: italic;
+}
+
+/* New styles for admin decision final */
+.final-decision {
+  color: var(--danger-color);
+  font-weight: bold;
+  margin-top: 10px;
+  padding: 5px;
+  border: 1px solid var(--danger-color);
+  border-radius: 4px;
+  background-color: rgba(244, 67, 54, 0.1);
+}
+
+/* New styles for add user form */
+.add-user-form {
+  background-color: var(--card-bg);
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.add-user-form input {
+  margin: 5px;
+  padding: 12px;
+  width: 90%;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+}
+
+/* التعديلات على نموذج إضافة المستخدم */
+.add-user-form .form-group {
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.add-user-form .form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  text-align: left;
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.add-user-form .form-control {
+  width: 90%;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  box-sizing: border-box;
+}
+
+.add-user-form .department-dropdown {
+  width: 90%;
+  margin: 0 auto;
+  position: relative;
+}
+
+.add-user-form .department-dropdown select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  box-sizing: border-box;
+}
+
+.add-user-form .department-dropdown select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.add-user-form .action-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* New styles for leave summary table */
+.leave-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.leave-summary-table th, .leave-summary-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.leave-summary-table th {
+  background-color: #f2f2f2;
+}
+
+/* New styles for approved/rejected status */
+.leave-approved .approve-btn,
+.leave-approved .reject-btn {
+  display: none;
+}
+
+.leave-approved .print-btn {
+  display: block;
+}
+
+.leave-rejected .approve-btn,
+.leave-rejected .reject-btn {
+  display: none;
+}
+
+.leave-rejected .reject-reason-btn {
+  display: block;
+}
+
+.reject-reason-btn {
+  background-color: var(--warning-color);
+  padding: 10px 20px;
+}
+
+/* New styles for monthly leave report */
+.monthly-leave-report {
+  page-break-after: always;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.monthly-leave-header {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.monthly-leave-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.monthly-leave-image-container {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  border: 2px solid #234f1e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.monthly-leave-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.monthly-leave-name {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.monthly-leave-position {
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
+}
+
+.monthly-leave-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.monthly-leave-table th, .monthly-leave-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.monthly-leave-table th {
+  background-color: #f2f2f2;
+}
+
+.monthly-leave-summary {
+  margin-top: 30px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+}
+
+.monthly-leave-summary-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 16px;
+}
+
+.monthly-leave-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.monthly-leave-summary-table th, .monthly-leave-summary-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.monthly-leave-summary-table th {
+  background-color: #f2f2f2;
+}
+
+.monthly-leave-footer {
+  text-align: center;
+  margin-top: 30px;
+  font-size: 10px;
+  color: #666;
+}
+
+/* New styles for Security Panel */
+.security-panel {
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-top: 20px;
+}
+
+.security-search-container {
+  position: relative;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.security-search-input {
+  width: 100%;
+  padding: 12px 40px 12px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  box-sizing: border-box;
+}
+
+.security-search-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-color);
+}
+
+.user-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  display: none;
+}
+
+.user-suggestion {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.user-suggestion:last-child {
+  border-bottom: none;
+}
+
+.user-suggestion:hover {
+  background-color: var(--table-row-hover);
+}
+
+.user-suggestion-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+}
+
+.user-suggestion-info {
+  flex: 1;
+  text-align: left;
+}
+
+.user-suggestion-name {
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+
+.user-suggestion-position {
+  font-size: 12px;
+  color: #666;
+}
+
+.security-user-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.security-user-image-container {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--primary-color);
+  overflow: hidden;
+  margin-bottom: 15px;
+  background-color: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.security-user-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.security-user-info {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.security-user-name {
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.security-user-position {
+  color: #666;
+  font-style: italic;
+}
+
+.security-action-buttons {
+  margin: 20px 0;
+}
+
+.security-status {
+  font-weight: bold;
+  margin: 10px 0;
+  padding: 8px;
+  border-radius: 5px;
+  background-color: var(--card-bg);
+  font-size: 16px;
+}
+
+.camera-preview {
+  width: 100%;
+  max-width: 300px;
+  margin: 15px auto;
+  border-radius: 8px;
+  overflow: hidden;
+  display: none;
+}
+
+.camera-preview video {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.camera-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.capture-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.capture-btn {
+  background-color: var(--info-color);
+}
+
+.retake-btn {
+  background-color: var(--warning-color);
+}
+
+.confirm-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.security-log {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.security-log-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: var(--primary-color);
+}
+
+.security-log-entry {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.security-log-entry:last-child {
+  border-bottom: none;
+}
+
+.security-log-time {
+  font-weight: bold;
+}
+
+.security-log-type {
+  color: var(--success-color);
+}
+
+.security-log-type.check-out {
+  color: var(--danger-color);
+}
+
+.security-log-image {
+  color: var(--info-color);
+  cursor: pointer;
+}
+
+.security-log-image:hover {
+  text-decoration: underline;
+}
+
+.security-notification {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 10px;
+  border-radius: 5px;
+  margin: 10px 0;
+  border: 1px solid #c3e6cb;
+}
+
+.security-warning {
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 10px;
+  border-radius: 5px;
+  margin: 10px 0;
+  border: 1px solid #ffeeba;
+}
+
+/* Modal for image preview */
+.image-preview-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  display: none;
+}
+
+.image-preview-content {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 90%;
+  max-height: 90%;
+  text-align: center;
+}
+
+.image-preview-content img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 5px;
+}
+
+.image-preview-close {
+  margin-top: 15px;
+  background-color: var(--danger-color);
+}
+
+/* Security registration status */
+.security-registered {
+  color: var(--success-color);
+}
+
+.security-not-registered {
+  color: var(--danger-color);
+}
+
+.security-partial-registered {
+  color: var(--warning-color);
+}
+
+/* New styles for attendance table columns */
+.attendance-notes {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.attendance-notes.M {
+  color: var(--info-color);
+}
+
+.attendance-notes.S {
+  color: var(--warning-color);
+}
+
+.attendance-notes.U {
+  color: var(--success-color);
+}
+
+.attendance-notes.L {
+  color: var(--danger-color);
+}
+
+/* التعديلات المطلوبة على نموذج طلب الإجازة */
+.leave-type-dropdown select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  margin: 5px 0; /* نفس الهامش المستخدم في حقول التاريخ */
+  box-sizing: border-box; /* لضمان حساب الحجم بشكل صحيح */
+}
+
+.leave-type-dropdown {
+  width: 90%; /* نفس عرض حقول التاريخ */
+  margin: 5px auto; /* نفس الهامش المستخدم في حقول التاريخ */
+}
+
+/* تحسينات على إشعارات الإجازة */
+.notification-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  margin-bottom: 15px;
+  animation: fadeIn 0.5s;
+}
+
+.notification-content button {
+  margin: 0;
+  padding: 8px 12px;
+  min-width: auto;
+  background: transparent;
+  color: #666;
+}
+
+.notification-content button:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+.notification-icon {
+  margin-right: 15px;
+  font-size: 24px;
+}
+
+.notification-icon.pending {
+  color: var(--warning-color);
+}
+
+.notification-icon.approved {
+  color: var(--success-color);
+}
+
+.notification-icon.rejected {
+  color: var(--danger-color);
+}
+
+#leave-notification-text {
+  flex: 1;
+  text-align: left;
+  font-size: 16px;
+}
+
+/* New styles for department dropdown */
+.department-dropdown {
+  position: relative;
+  width: 90%;
+  margin: 5px auto;
+}
+
+.department-dropdown select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+
+.department-dropdown select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* New styles for department display */
+.user-department {
+  font-size: 14px;
+  color: #666;
+  margin-top: 5px;
+  font-weight: bold;
+}
+
+.print-department {
+  font-size: 12px;
+  color: #666;
+  margin-top: 3px;
+  font-weight: bold;
+}
+
+/* New styles for department cover page */
+.department-cover {
+  page-break-after: always;
+  padding: 20px;
+  text-align: center;
+  background-color: #f9f9f9;
+  border: 2px solid #234f1e;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.department-cover-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #234f1e;
+  margin-bottom: 15px;
+}
+
+.department-cover-subtitle {
+  font-size: 18px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.department-cover-date {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 30px;
+}
+
+.department-cover-logo {
+  height: 100px;
+  margin-bottom: 20px;
+}
+
+/* تحسينات على نموذج إضافة المستخدم */
+.add-user-form {
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.add-user-form h3 {
+  color: var(--primary-color);
+  margin-bottom: 20px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.add-user-form .form-group {
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.add-user-form .form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: normal;
+  text-align: left;
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 14px;
+  color: #666;
+}
+
+.add-user-form .form-control {
+  width: 90%;
+  margin: 0 auto;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  box-sizing: border-box;
+}
+
+.add-user-form .department-dropdown {
+  width: 90%;
+  margin: 0 auto;
+  position: relative;
+}
+
+.add-user-form .department-dropdown select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  box-sizing: border-box;
+}
+
+.add-user-form .department-dropdown select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.add-user-form .action-buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 10px;
+  }
+  
+  button {
+    padding: 14px;
+    font-size: 15px;
+    width: 90%;
+    margin: 8px auto;
+    display: block;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .month-selector {
+    width: 100%;
+    margin: 10px 0;
+  }
+  
+  table {
+    font-size: 12px;
+  }
+  
+  th, td {
+    padding: 8px 4px;
+  }
+  
+  .form-control {
+    width: 90%;
+  }
+  
+  .theme-toggle {
+    bottom: 10px;
+    right: 10px;
+    width: 40px;
+    height: 40px;
+  }
+  
+  .dialog-content {
+    max-width: 90%;
+    padding: 15px;
+  }
+  
+  .backup-buttons {
+    flex-direction: column;
+  }
+  
+  .backup-control-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  
+  .unified-button {
+    width: 90%;
+    margin: 8px auto;
+  }
+  
+  .datetime-input {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .connection-status {
+    top: 5px;
+    right: 5px;
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  
+  .admin-dashboard {
+    grid-template-columns: 1fr;
+  }
+  
+  .admin-dashboard-content {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .leave-request-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .request-user, .request-dates, .request-duration, .request-type {
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  
+  .modal-content {
+    max-width: 95%;
+  }
+  
+  .detail-row {
+    flex-direction: column;
+  }
+  
+  .detail-label {
+    width: 100%;
+    margin-bottom: 3px;
+  }
+  
+  .leave-actions {
+    flex-direction: column;
+  }
+  
+  .user-card {
+    width: 100%;
+    margin: 5px 0;
+  }
+  
+  /* Security panel mobile styles */
+  .security-search-container {
+    max-width: 100%;
+  }
+  
+  .user-suggestion {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .user-suggestion-image {
+    margin-right: 0;
+    margin-bottom: 5px;
+  }
+  
+  .capture-buttons, .confirm-buttons {
+    flex-direction: column;
+  }
+  
+  .security-log-entry {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  /* تحسينات للهواتف على نموذج الإجازة */
+  .leave-type-dropdown {
+    width: 100%;
+  }
+  
+  .leave-type-dropdown select {
+    width: 100%;
+  }
+  
+  .notification-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .notification-icon {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+  
+  #leave-notification-text {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-page, .print-page *,
+  .print-stats-page, .print-stats-page *,
+  .monthly-leave-report, .monthly-leave-report *,
+  .department-cover, .department-cover * {
+    visibility: visible;
+  }
+  .print-page,
+  .print-stats-page,
+  .monthly-leave-report,
+  .department-cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 15px;
+    box-sizing: border-box;
+  }
+  .print-table {
+    font-size: 10px;
+  }
+  .print-table th, .print-table td {
+    padding: 4px;
+  }
+  /* إزالة الصفحة الزائدة التي تحتوي على معلومات التايم زون فقط */
+  .print-page:has(.print-footer:only-child) {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<div id="splash-screen">
+  <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="logo" />
+  <h1>Food Trip Attendance</h1>
+  <p>Employee Management System</p>
+  <p class="credit">Designed by Ahmed Said Shahin</p>
+</div>
+
+<div class="app hidden" id="main-app">
+  <!-- Connection Status Indicator -->
+  <div id="connection-status" class="connection-status connected">
+    <i class="fas fa-wifi"></i>
+    <span>Connected</span>
+  </div>
+  
+  <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+    <i id="theme-icon" class="fas fa-moon"></i>
+  </button>
+  
+  <div id="install-container" class="hidden">
+    <button id="install-btn" class="install-btn">📱 Install App</button>
+  </div>
+  
+  <div class="login" id="login-screen">
+    <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="login-logo" />
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username" class="form-control" />
+    <input type="password" id="password" placeholder="Password" class="form-control" />
+    <div class="remember-me">
+      <input type="checkbox" id="remember-me">
+      <label for="remember-me">Remember me</label>
+    </div>
+    <button onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
+    <p id="login-error"></p>
+    <div class="device-info" id="device-info"></div>
+  </div>
+  
+  <div class="user-screen hidden" id="user-screen">
+    <!-- Leave Request Notification -->
+    <div id="leave-notification" class="hidden">
+      <div class="notification-content">
+        <i id="notification-icon" class="fas fa-clock notification-icon pending"></i>
+        <span id="leave-notification-text"></span>
+        <button id="close-notification" class="close-btn"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    
+    <div class="welcome-message" id="welcome-message">
+      Welcome back, <span id="user-name"></span>! Ready to start your day?
+    </div>
+    <div id="location-error" class="location-error hidden"></div>
+    <div class="user-profile">
+      <div class="user-image-container">
+        <img id="user-image" class="user-image hidden">
+        <i id="default-user-icon" class="fas fa-user default-user-icon"></i>
+      </div>
+      <div class="user-name" id="displayed-user-name"></div>
+      <div class="user-position" id="user-position"></div>
+      <div class="user-department" id="user-department"></div>
+    </div>
+    <div class="user-actions">
+      <div class="user-status">
+        <span class="status-indicator status-checked-out" id="status-indicator"></span>
+        <span id="status-text">Currently checked out</span>
+      </div>
+      <div class="action-buttons">
+        <button id="check-in-btn" onclick="checkIn()" class="pulse"><i class="fas fa-sign-in-alt"></i> Check In</button>
+        <button id="check-out-btn" class="hidden" onclick="confirmCheckOut()"><i class="fas fa-sign-out-alt"></i> Check Out</button>
+        <button id="request-leave-btn" onclick="showLeaveRequestForm()"><i class="fas fa-calendar-day"></i> Request Leave</button>
+      </div>
+    </div>
+    <div id="goodbye-message" class="goodbye-message hidden">
+      Thank you for your work today! Have a great rest.
+    </div>
+    <div class="stats-container">
+      <h3>Your Work Hours</h3>
+      <p class="work-stats">Today: <span id="today-hours">0 hours</span></p>
+      <p class="work-stats">This Month: <span id="month-hours">0 hours</span></p>
+      <p class="work-stats">Today Shifts: <span id="today-shifts">0 shifts</span></p>
+      <p class="work-stats">Month Shifts: <span id="month-shifts">0 shifts</span></p>
+      <p class="work-stats">Leave Days: <span id="month-leaves">0 days</span></p>
+      <p class="timezone-info">Timezone: <span id="timezone-display"></span></p>
+    </div>
+    <button onclick="logout()" style="background: var(--danger-color); margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    
+    <!-- Leave Request Form -->
+    <div id="leave-request-form" class="hidden">
+      <div class="form-container">
+        <h3><i class="fas fa-calendar-day"></i> Request Leave</h3>
+        <div class="form-group">
+          <label for="leave-date">Leave Date:</label>
+          <input type="date" id="leave-date" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="leave-end-date">End Date:</label>
+          <input type="date" id="leave-end-date" class="form-control">
+        </div>
+        <div class="form-group">
+          <label for="leave-type">Leave Type:</label>
+          <div class="leave-type-dropdown">
+            <select id="leave-type">
+              <option value="">Select Leave Type</option>
+              <option value="Annual Leave">Annual Leave</option>
+              <option value="Maternity">Maternity</option>
+              <option value="Substitute Leave">Substitute Leave</option>
+              <option value="Casual Leave">Casual Leave</option>
+              <option value="Sick Leave">Sick Leave</option>
+              <option value="Unpaid Leave">Unpaid Leave</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="leave-reason">Reason (Optional):</label>
+          <textarea id="leave-reason" class="form-control" rows="3" placeholder="Enter reason for leave"></textarea>
+        </div>
+        <div class="form-buttons">
+          <button onclick="submitLeaveRequest()" class="submit-btn"><i class="fas fa-paper-plane"></i> Submit</button>
+          <button onclick="hideLeaveRequestForm()" class="cancel-btn"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Security Panel -->
+  <div class="security-screen hidden" id="security-screen">
+    <div class="security-panel">
+      <h2>Security Attendance Panel</h2>
+      
+      <div class="security-search-container">
+        <input type="text" id="security-user-search" placeholder="Search employee by name..." class="security-search-input" />
+        <i class="fas fa-search security-search-icon"></i>
+        <div id="user-suggestions" class="user-suggestions"></div>
+      </div>
+      
+      <div id="security-user-info" class="hidden">
+        <div class="security-user-profile">
+          <div class="security-user-image-container">
+            <img id="security-user-image" class="security-user-image">
+            <i id="security-default-user-icon" class="fas fa-user default-user-icon"></i>
+          </div>
+          <div class="security-user-info">
+            <div id="security-user-name" class="security-user-name"></div>
+            <div id="security-user-position" class="security-user-position"></div>
+            <div id="security-user-department" class="user-department"></div>
+          </div>
+        </div>
+        
+        <div class="security-status">
+          <span class="status-indicator status-checked-out" id="security-status-indicator"></span>
+          <span id="security-status-text">Not registered today</span>
+        </div>
+        
+        <div id="security-notification" class="security-notification hidden">
+          This employee has been registered by security today
+        </div>
+        
+        <div class="security-action-buttons">
+          <button id="security-check-in-btn" class="pulse"><i class="fas fa-sign-in-alt"></i> Check In</button>
+          <button id="security-check-out-btn" class="hidden"><i class="fas fa-sign-out-alt"></i> Check Out</button>
+        </div>
+        
+        <div id="camera-preview" class="camera-preview">
+          <video id="camera-video" autoplay playsinline></video>
+          <img id="captured-image" class="hidden" />
+        </div>
+        
+        <div id="capture-buttons" class="capture-buttons hidden">
+          <button id="capture-btn" class="capture-btn"><i class="fas fa-camera"></i> Capture Photo</button>
+          <button id="cancel-capture-btn" class="cancel-btn"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+        
+        <div id="confirm-buttons" class="confirm-buttons hidden">
+          <button id="confirm-registration-btn" class="submit-btn"><i class="fas fa-check"></i> Confirm Registration</button>
+          <button id="retake-photo-btn" class="retake-btn"><i class="fas fa-redo"></i> Retake Photo</button>
+        </div>
+        
+        <div class="security-log">
+          <div class="security-log-title">Today's Security Log</div>
+          <div id="security-log-entries"></div>
+        </div>
+      </div>
+      
+      <div id="security-no-user" class="security-warning">
+        Please search and select an employee to manage attendance
+      </div>
+      
+      <button onclick="logout()" style="background: var(--danger-color); margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+  
+  <div class="admin-screen hidden" id="admin-screen">
+    <div class="admin-panel">
+      <h2>Admin Panel</h2>
+      
+      <!-- Dashboard Section -->
+      <div class="admin-dashboard">
+        <div class="admin-dashboard-section">
+          <h3 class="admin-dashboard-title">Attendance Management</h3>
+          <div class="admin-dashboard-content">
+            <select id="month-select" class="month-selector">
+              <option value="">Select Month</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+            <div class="print-btn-container">
+              <button onclick="printSheet()"><i class="fas fa-print"></i> Print Sheet</button>
+            </div>
+            <div class="action-buttons">
+              <button onclick="viewAttendance()"><i class="fas fa-clipboard-list"></i> View Attendance</button>
+              <button onclick="viewUsers()"><i class="fas fa-users"></i> View Users</button>
+              <button onclick="showAddUserForm()"><i class="fas fa-user-plus"></i> Add User</button>
+              <button onclick="viewLeaveRequests()"><i class="fas fa-calendar-check"></i> Leave Requests</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="admin-dashboard-section">
+          <h3 class="admin-dashboard-title">Quick Actions</h3>
+          <div class="admin-dashboard-content">
+            <button onclick="toggleContent('stats-content')" class="unified-button" style="background-color: var(--success-color);">
+              <i class="fas fa-chart-bar"></i> View Monthly Stats
+            </button>
+            <button onclick="toggleContent('manual-entry-section')" class="unified-button manual-entry-btn">
+              <i class="fas fa-edit"></i> Manual Entry
+            </button>
+            
+            <!-- Monthly Stats Content -->
+            <div id="stats-content" class="toggle-content">
+              <div id="dashboard-stats" class="dashboard-stats"></div>
+            </div>
+            
+            <!-- Manual Entry Content -->
+            <div id="manual-entry-section" class="toggle-content manual-entry">
+              <input type="text" id="manual-user-search" placeholder="Search User..." class="form-control" list="users-list">
+              <datalist id="users-list"></datalist>
+              
+              <div class="datetime-input">
+                <input type="date" id="manual-date" class="form-control">
+                <input type="time" id="manual-checkin-time" class="form-control">
+              </div>
+              
+              <div class="datetime-input">
+                <input type="date" id="manual-date-out" class="form-control">
+                <input type="time" id="manual-checkout-time" class="form-control">
+              </div>
+              
+              <div id="manual-shift-options" class="hidden">
+                <p>Available Shifts:</p>
+                <div id="manual-shift-options-container"></div>
+              </div>
+              <input type="hidden" id="manual-shifts" value="">
+              <button onclick="saveManualEntry()"><i class="fas fa-save"></i> Save Entry</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="admin-dashboard-section">
+          <h3 class="admin-dashboard-title">System Management</h3>
+          <div class="admin-dashboard-content">
+            <button onclick="toggleContent('backup-content')" class="unified-button backup-unified-btn">
+              <i class="fas fa-database"></i> Backup Management
+            </button>
+            <button onclick="toggleContent('device-content')" class="unified-button device-unified-btn">
+              <i class="fas fa-laptop"></i> Device Management</button>
+            
+            <!-- Backup Management Content -->
+            <div id="backup-content" class="toggle-content">
+              <h4><i class="fas fa-database"></i> Backup Management</h4>
+              <p>Create, restore, or download backups of all attendance data.</p>
+              
+              <div class="backup-controls">
+                <div class="backup-auto-toggle">
+                  <label class="switch">
+                    <input type="checkbox" id="auto-backup-toggle" checked>
+                    <span class="slider"></span>
+                  </label>
+                  <span>Auto Daily Backup</span>
+                </div>
+                <select id="backup-time" class="backup-time-selector">
+                  <option value="00:00">12:00 AM</option>
+                  <option value="01:00">1:00 AM</option>
+                  <option value="02:00">2:00 AM</option>
+                  <option value="03:00">3:00 AM</option>
+                  <option value="04:00">4:00 AM</option>
+                  <option value="05:00">5:00 AM</option>
+                  <option value="06:00">6:00 AM</option>
+                  <option value="07:00">7:00 AM</option>
+                  <option value="08:00">8:00 AM</option>
+                  <option value="09:00">9:00 AM</option>
+                  <option value="10:00">10:00 AM</option>
+                  <option value="11:00">11:00 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="13:00">1:00 PM</option>
+                  <option value="14:00">2:00 PM</option>
+                  <option value="15:00">3:00 PM</option>
+                  <option value="16:00">4:00 PM</option>
+                  <option value="17:00">5:00 PM</option>
+                  <option value="18:00">6:00 PM</option>
+                  <option value="19:00">7:00 PM</option>
+                  <option value="20:00">8:00 PM</option>
+                  <option value="21:00">9:00 PM</option>
+                  <option value="22:00">10:00 PM</option>
+                  <option value="23:00">11:00 PM</option>
+                </select>
+              </div>
+              
+              <div class="backup-buttons">
+                <button onclick="createBackupNow()" class="backup-btn"><i class="fas fa-sync"></i> Create Backup Now</button>
+                <button onclick="downloadBackup()" class="backup-btn"><i class="fas fa-download"></i> Download Backup</button>
+                <button onclick="restoreBackup()" class="backup-btn"><i class="fas fa-undo"></i> Restore Backup</button>
+                <button onclick="viewBackupHistory()" class="backup-btn"><i class="fas fa-history"></i> View Backup History</button>
+              </div>
+            </div>
+            
+            <input type="file" id="backupFile" accept=".json" style="display: none;">
+            
+            <div id="backup-history" class="backup-history hidden">
+              <h4>Backup History</h4>
+              <div id="backup-list"></div>
+            </div>
+            
+            <!-- Device Management Content -->
+            <div id="device-content" class="toggle-content">
+              <h4><i class="fas fa-laptop"></i> Device Management</h4>
+              <div class="search-container">
+                <input type="text" id="device-search" placeholder="Search user" class="search-input">
+                <i class="fas fa-search search-icon"></i>
+              </div>
+              <div class="device-list" id="device-list">
+                <!-- Device list will be populated here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Add User Form -->
+      <div id="add-user-form" class="hidden add-user-form">
+        <h3>Add New User</h3>
+        
+        <div class="form-group">
+          <label for="new-username">Username</label>
+          <input type="text" id="new-username" placeholder="Enter username" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="new-password">Password</label>
+          <input type="password" id="new-password" placeholder="Enter password" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="new-image">Image URL (Optional)</label>
+          <input type="text" id="new-image" placeholder="Enter image URL" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="new-position">Position</label>
+          <input type="text" id="new-position" placeholder="Enter position" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="new-department">Department</label>
+          <div class="department-dropdown">
+            <select id="new-department">
+              <option value="">Select Department</option>
+              <option value="Production Department">Production Department</option>
+              <option value="Warehouse Department">Warehouse Department</option>
+              <option value="Maintenance Department">Maintenance Department</option>
+              <option value="Quality Department">Quality Department</option>
+              <option value="Other Department">Other Department</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="action-buttons">
+          <button onclick="addUser()" class="submit-btn"><i class="fas fa-user-plus"></i> Add User</button>
+          <button onclick="hideAddUserForm()" class="cancel-btn"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+      </div>
+      
+      <!-- Leave Requests Section -->
+      <div id="leave-requests-section" class="hidden">
+        <h3 class="section-title">Leave Requests</h3>
+        <button onclick="printAllApprovedLeaves()" class="print-all-leaves-btn"><i class="fas fa-print"></i> Print All Approved Leaves</button>
+        <div class="search-container">
+          <input type="text" id="leave-search" placeholder="Search user" class="search-input">
+          <i class="fas fa-search search-icon"></i>
+        </div>
+        <div class="leave-requests-list" id="leave-requests-list">
+          <!-- Leave requests will be populated here -->
+        </div>
+      </div>
+      
+      <!-- Leave Request Details Modal -->
+      <div id="leave-details-modal" class="hidden">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Leave Request Details</h3>
+            <button class="close-btn" onclick="closeLeaveDetails()"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="modal-body">
+            <div class="leave-user-info">
+              <div class="leave-user-image-container">
+                <img id="leave-user-image" class="leave-user-image">
+                <i id="default-leave-user-icon" class="fas fa-user default-user-icon"></i>
+              </div>
+              <div class="leave-user-name" id="leave-user-name"></div>
+              <div class="user-position" id="leave-user-position"></div>
+              <div class="user-department" id="leave-user-department"></div>
+            </div>
+            <div class="leave-details">
+              <div class="detail-row">
+                <span class="detail-label">Request Date:</span>
+                <span class="detail-value" id="leave-request-date"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Leave Date:</span>
+                <span class="detail-value" id="leave-start-date"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">End Date:</span>
+                <span class="detail-value" id="leave-end-date"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Duration:</span>
+                <span class="detail-value" id="leave-duration"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Leave Type:</span>
+                <span class="detail-value" id="leave-type-detail"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Reason:</span>
+                <span class="detail-value" id="leave-reason-detail"></span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value" id="leave-status"></span>
+              </div>
+            </div>
+            <div class="final-decision">
+              <i class="fas fa-exclamation-circle"></i> Admin decision is final and cannot be changed
+            </div>
+            <div class="leave-stats">
+              <h4>User Leave Statistics</h4>
+              <div class="stats-row">
+                <span class="stats-label">Total Leaves This Month:</span>
+                <span class="stats-value" id="total-leaves-month"></span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Total Leaves This Year:</span>
+                <span class="stats-value" id="total-leaves-year"></span>
+              </div>
+            </div>
+            <div class="leave-actions" id="leave-actions">
+              <button class="approve-btn" onclick="approveLeaveRequest()"><i class="fas fa-check"></i> Approve</button>
+              <button class="reject-btn" onclick="showRejectReasonForm()"><i class="fas fa-times"></i> Reject</button>
+              <button class="print-btn hidden" id="print-leave-btn" onclick="printLeaveApproval()"><i class="fas fa-print"></i> Print Approval</button>
+              <button class="reject-reason-btn hidden" id="reject-reason-btn" onclick="showRejectReason()"><i class="fas fa-info-circle"></i> View Rejection Reason</button>
+            </div>
+            <div id="reject-reason-form" class="hidden">
+              <textarea id="reject-reason" placeholder="Enter reason for rejection (optional)" class="form-control"></textarea>
+              <button class="confirm-reject-btn" onclick="rejectLeaveRequest()"><i class="fas fa-paper-plane"></i> Submit Rejection</button>
+              <button class="cancel-reject-btn" onclick="hideRejectReasonForm()"><i class="fas fa-times"></i> Cancel</button>
+            </div>
+            <div id="rejection-reason-display" class="hidden">
+              <h4>Rejection Reason:</span>
+              <p id="rejection-reason-text"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="user-list" class="hidden"></div>
+      <div id="attendance-table" class="hidden">
+        <h3 class="section-title">Attendance Records</h3>
+        <table id="table-output">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Date</th>
+              <th>Check In</th>
+              <th>Check Out</th>
+              <th>Worked Hours</th>
+              <th>Shift Details</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      
+      <button onclick="logout()" style="background: var(--danger-color); margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div id="image-preview-modal" class="image-preview-modal">
+  <div class="image-preview-content">
+    <img id="previewed-image" src="" alt="Security Photo">
+    <button class="image-preview-close" onclick="closeImagePreview()"><i class="fas fa-times"></i> Close</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+<!-- JavaScript will be added here later -->
+<script>
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyCbLFYoCrWbvmkV49uN6-tdh4fn-EUIgTM",
+  authDomain: "food-trip-attendance.firebaseapp.com",
+  databaseURL: "https://food-trip-attendance-default-rtdb.firebaseio.com",
+  projectId: "food-trip-attendance",
+  storageBucket: "food-trip-attendance.appspot.com",
+  messagingSenderId: "358383921474",
+  appId: "1:358383921474:web:e7d44396941ad3e51f40db"
+};
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+// متغيرات التطبيق
+let deferredPrompt;
+let selectedShifts = '';
+let currentTheme = localStorage.getItem('theme') || 'light';
+let deviceFingerprint = localStorage.getItem('deviceFingerprint') || '';
+let isAdmin = false;
+let isSecurity = false;
+let autoBackupEnabled = true;
+let backupTime = "00:00";
+let backupInterval;
+let lastCheckInDate = localStorage.getItem('lastCheckInDate') || '';
+let clickSound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-modern-click-box-check-1120.mp3');
+let currentLeaveRequestId = null;
+let dismissedNotifications = JSON.parse(localStorage.getItem('dismissedNotifications')) || {};
+
+// إحداثيات المصنع
+const factoryLat = 30.2754087985634;
+const factoryLon = 31.81012913470392;
+const allowedDistance = 100; // 100 متر
+
+// تعريف الشفتات
+const SHIFT_TIMES = {
+  weekday: {
+    shift1: { start: 8 * 60, end: 16 * 60, lateEntry: 9 * 60, earlyExit: 15 * 60 },
+    shift2: { start: 16 * 60, end: 24 * 60, lateEntry: 17 * 60, earlyExit: 23 * 60 },
+    shift3: { start: 0, end: 8 * 60, lateEntry: 1 * 60, earlyExit: 7 * 60 }
+  },
+  friday: {
+    shift1: { start: 8 * 60, end: 20 * 60, lateEntry: 9 * 60, earlyExit: 19 * 60 },
+    shift2: { start: 20 * 60, end: 8 * 60, lateEntry: 21 * 60, earlyExit: 7 * 60 }
+  }
+};
+
+// ==================== نظام الإجازات ====================
+
+// عرض نموذج طلب الإجازة
+function showLeaveRequestForm() {
+  playClickSound();
+  document.getElementById('leave-request-form').classList.remove('hidden');
+  
+  // السماح باختيار أي تاريخ حتى لو في الماضي
+  document.getElementById('leave-date').removeAttribute('min');
+  document.getElementById('leave-end-date').removeAttribute('min');
+  
+  // تعيين القيمة الافتراضية لتاريخ اليوم فقط لبداية الإجازة
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('leave-date').value = todayStr;
+  
+  // نخلي نهاية الإجازة فاضية لحد ما المستخدم يختارها
+  document.getElementById('leave-end-date').value = "";
+}
+
+// إخفاء نموذج طلب الإجازة
+function hideLeaveRequestForm() {
+  playClickSound();
+  document.getElementById('leave-request-form').classList.add('hidden');
+  document.getElementById('leave-reason').value = '';
+  document.getElementById('leave-type').value = '';
+}
+
+// إرسال طلب الإجازة
+function submitLeaveRequest() {
+  playClickSound();
+  const username = document.getElementById("user-name").innerText;
+  const leaveDate = document.getElementById("leave-date").value;
+  const leaveEndDate = document.getElementById("leave-end-date").value || leaveDate;
+  const reason = document.getElementById("leave-reason").value.trim();
+  const leaveType = document.getElementById("leave-type").value;
+  
+  if (!leaveDate) {
+    showNotification("Please select leave date", "error");
+    return;
+  }
+  
+  if (!leaveType) {
+    showNotification("Please select leave type", "error");
+    return;
+  }
+  
+  // حساب عدد أيام الإجازة
+  const startDate = new Date(leaveDate);
+  const endDate = new Date(leaveEndDate);
+  const diffTime = Math.abs(endDate - startDate);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  
+  // التحقق من عدم وجود طلب إجازة لنفس التواريخ
+  checkExistingLeaveRequest(username, leaveDate, leaveEndDate).then(hasExistingRequest => {
+    if (hasExistingRequest) {
+      showNotification("You already have a leave request for these dates", "error");
+      return;
+    }
+    
+    // التحقق من عدم وجود طلب معلق
+    checkPendingLeaveRequest(username).then(hasPendingRequest => {
+      if (hasPendingRequest) {
+        showNotification("You already have a pending leave request", "error");
+        return;
+      }
+      
+      // إنشاء طلب الإجازة
+      const leaveRequest = {
+        user: username,
+        startDate: leaveDate,
+        endDate: leaveEndDate,
+        reason: reason,
+        type: leaveType,
+        status: "pending",
+        requestDate: new Date().toISOString(),
+        duration: diffDays
+      };
+      
+      // حفظ طلب الإجازة
+      const ref = database.ref('leaveRequests').push();
+      ref.set(leaveRequest)
+        .then(() => {
+          showNotification("Leave request submitted successfully", "success");
+          hideLeaveRequestForm();
+          
+          // حفظ معرف الطلب الحالي
+          currentLeaveRequestId = ref.key;
+          
+          // عرض إشعار pending
+          showLeaveNotification("Your leave request is pending approval ⏳", "pending");
+          
+          // تسجيل أن هذا الإشعار لم يتم إخفاؤه بعد
+          const notificationId = `${currentLeaveRequestId}_pending`;
+          dismissedNotifications[notificationId] = false;
+          localStorage.setItem('dismissedNotifications', JSON.stringify(dismissedNotifications));
+          
+          checkLeaveRequestStatus(username);
+        })
+        .catch(error => {
+          showNotification("Failed to submit leave request: " + error.message, "error");
+        });
+    });
+  });
+}
+
+// التحقق من وجود طلب إجازة لنفس التواريخ
+function checkExistingLeaveRequest(username, startDate, endDate) {
+  return new Promise((resolve) => {
+    const ref = database.ref('leaveRequests')
+      .orderByChild('user')
+      .equalTo(username);
+    
+    ref.once("value", snapshot => {
+      let hasExisting = false;
+      snapshot.forEach(request => {
+        const requestData = request.val();
+        const reqStart = new Date(requestData.startDate);
+        const reqEnd = new Date(requestData.endDate);
+        const newStart = new Date(startDate);
+        const newEnd = new Date(endDate);
+        
+        // Check if date ranges overlap
+        if ((newStart >= reqStart && newStart <= reqEnd) || 
+            (newEnd >= reqStart && newEnd <= reqEnd) ||
+            (newStart <= reqStart && newEnd >= reqEnd)) {
+          hasExisting = true;
+        }
+      });
+      resolve(hasExisting);
+    });
+  });
+}
+
+// التحقق من وجود طلب إجازة معلق
+function checkPendingLeaveRequest(username) {
+  return new Promise((resolve) => {
+    const ref = database.ref('leaveRequests')
+      .orderByChild('user')
+      .equalTo(username);
+    
+    ref.once("value", snapshot => {
+      let hasPending = false;
+      snapshot.forEach(request => {
+        if (request.val().status === "pending") {
+          hasPending = true;
+        }
+      });
+      resolve(hasPending);
+    });
+  });
+}
+
+// عرض إشعار حالة طلب الإجازة
+function showLeaveNotification(message, status) {
+  const notification = document.getElementById('leave-notification');
+  const notificationText = document.getElementById('leave-notification-text');
+  const notificationIcon = document.getElementById('notification-icon');
+  
+  // Check if this notification was dismissed
+  const notificationId = `${currentLeaveRequestId}_${status}`;
+  if (dismissedNotifications[notificationId]) {
+    return;
+  }
+  
+  notificationText.textContent = message;
+  
+  // Set icon based on status
+  notificationIcon.className = 'fas notification-icon';
+  if (status === "pending") {
+    notificationIcon.classList.add('fa-clock', 'pending');
+  } else if (status === "approved") {
+    notificationIcon.classList.add('fa-check-circle', 'approved');
+  } else if (status === "rejected") {
+    notificationIcon.classList.add('fa-times-circle', 'rejected');
+  }
+  
+  notification.classList.remove('hidden');
+  
+  // إضافة حدث لإغلاق الإشعار
+  document.getElementById('close-notification').addEventListener('click', () => {
+    notification.classList.add('hidden');
+    // Save dismissed notification
+    dismissedNotifications[notificationId] = true;
+    localStorage.setItem('dismissedNotifications', JSON.stringify(dismissedNotifications));
+  });
+}
+
+// التحقق من حالة طلب الإجازة وعرض الإشعار المناسب
+function checkLeaveRequestStatus(username) {
+  const ref = database.ref('leaveRequests')
+    .orderByChild('user')
+    .equalTo(username);
+  
+  ref.on("value", snapshot => {
+    snapshot.forEach(request => {
+      const leaveData = request.val();
+      const notificationId = `${request.key}_${leaveData.status}`;
+      
+      // حفظ معرف الطلب الحالي إذا كان pending
+      if (leaveData.status === "pending") {
+        currentLeaveRequestId = request.key;
+      }
+      
+      // Only show if not dismissed
+      if (!dismissedNotifications[notificationId]) {
+        if (leaveData.status === "approved") {
+          showLeaveNotification(`Your leave request for ${leaveData.startDate} has been approved ✅`, "approved");
+        } else if (leaveData.status === "rejected") {
+          const reason = leaveData.rejectReason ? ` (Reason: ${leaveData.rejectReason})` : '';
+          showLeaveNotification(`Your leave request for ${leaveData.startDate} has been rejected ❌${reason}`, "rejected");
+        } else if (leaveData.status === "pending") {
+          showLeaveNotification("Your leave request is pending approval ⏳", "pending");
+        }
+      }
+    });
+  });
+}
+
+// عرض طلبات الإجازة للأدمن
+function viewLeaveRequests() {
+  document.getElementById('leave-requests-section').classList.remove('hidden');
+  document.getElementById('attendance-table').classList.add('hidden');
+  document.getElementById('user-list').classList.add('hidden');
+  
+  const ref = database.ref('leaveRequests')
+    .orderByChild('status')
+    .equalTo('pending');
+  
+  ref.once("value", snapshot => {
+    const leaveRequestsList = document.getElementById('leave-requests-list');
+    leaveRequestsList.innerHTML = '';
+    
+    if (!snapshot.exists()) {
+      leaveRequestsList.innerHTML = '<p>No pending leave requests</p>';
+      return;
+    }
+    
+    snapshot.forEach(request => {
+      const requestData = request.val();
+      const requestItem = document.createElement('div');
+      requestItem.className = 'leave-request-item';
+      requestItem.innerHTML = `
+        <div class="request-user">${requestData.user}</div>
+        <div class="request-dates">${requestData.startDate} ${requestData.endDate !== requestData.startDate ? ' - ' + requestData.endDate : ''}</div>
+        <div class="request-duration">${requestData.duration} day(s)</div>
+        <div class="request-type">${requestData.type || requestData.leaveType || 'Not specified'}</div>
+        <button class="view-btn" onclick="viewLeaveDetails('${request.key}')"><i class="fas fa-eye"></i> View</button>
+      `;
+      leaveRequestsList.appendChild(requestItem);
+    });
+    
+    // إضافة وظيفة البحث
+    const searchInput = document.getElementById('leave-search');
+    searchInput.addEventListener('input', function() {
+      const searchTerm = this.value.toLowerCase();
+      const requestItems = document.querySelectorAll('.leave-request-item');
+      
+      requestItems.forEach(item => {
+        const username = item.querySelector('.request-user').textContent.toLowerCase();
+        if (username.includes(searchTerm)) {
+          item.style.display = 'flex';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    });
+  });
+}
+
+// طباعة جميع طلبات الإجازات المعتمدة خلال الشهر
+function printAllApprovedLeaves() {
+  playClickSound();
+  const month = document.getElementById("month-select").value || (new Date().getMonth() + 1).toString().padStart(2, '0');
+  const year = new Date().getFullYear();
+  
+  const ref = database.ref('leaveRequests')
+    .orderByChild('status')
+    .equalTo('approved');
+  
+  ref.once("value", snapshot => {
+    if (!snapshot.exists() || snapshot.numChildren() === 0) {
+      showNotification("No approved leaves found for this month", "info");
+      return;
+    }
+    
+    // Group leaves by user
+    const leavesByUser = {};
+    
+    snapshot.forEach(request => {
+      const requestData = request.val();
+      const requestDate = new Date(requestData.startDate);
+      const requestMonth = (requestDate.getMonth() + 1).toString().padStart(2, '0');
+      
+      if (requestMonth === month) {
+        if (!leavesByUser[requestData.user]) {
+          leavesByUser[requestData.user] = [];
+        }
+        leavesByUser[requestData.user].push(requestData);
+      }
+    });
+    
+    if (Object.keys(leavesByUser).length === 0) {
+      showNotification("No approved leaves found for this month", "info");
+      return;
+    }
+    
+    // إنشاء نافذة طباعة
+    const printWindow = window.open('', '_blank');
+    let printContent = '';
+    
+    // دالة مساعدة لتحميل بيانات المستخدم
+    const loadUserData = async (username) => {
+      let userImage = '';
+      let userPosition = '';
+      
+      try {
+        const userRef = database.ref(`users/${username}`);
+        const userSnapshot = await userRef.once("value");
+        
+        if (userSnapshot.exists()) {
+          const userData = userSnapshot.val();
+          
+          userImage = userData.image 
+            ? `<img src="${userData.image}" class="user-image" alt="${username}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;">` 
+            : '<div style="width:80px;height:80px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="font-size:30px;color:#ccc;"></i></div>';
+            
+          userPosition = userData.position || '';
+        } else {
+          userImage = '<div style="width:80px;height:80px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="font-size:30px;color:#ccc;"></i></div>';
+          userPosition = '';
+        }
+      } catch (error) {
+        console.error("Error loading user data:", error);
+        userImage = '<div style="width:80px;height:80px;border-radius:50%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="font-size:30px;color:#ccc;"></i></div>';
+        userPosition = '';
+      }
+      
+      return { userImage, userPosition };
+    };
+    
+    // إنشاء محتوى الطباعة لكل مستخدم (صفحتين)
+    const createUserPrintContent = async (username, leaves) => {
+      const { userImage, userPosition } = await loadUserData(username);
+      
+      // Calculate leave type summary
+      const leaveTypeCounts = {};
+      leaves.forEach(leave => {
+        let leaveType = 'Not specified';
+        if (leave.type) {
+          leaveType = leave.type;
+        } else if (leave.leaveType) {
+          leaveType = leave.leaveType;
+        } else if (leave.leave_type) {
+          leaveType = leave.leave_type;
+        }
+        
+        if (!leaveTypeCounts[leaveType]) {
+          leaveTypeCounts[leaveType] = 0;
+        }
+        leaveTypeCounts[leaveType] += leave.duration || 1;
+      });
+      
+      return `
+  <div class="print-page">
+    <div class="header" style="text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #234f1e;">
+      <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="logo" style="height: 70px; margin-bottom: 8px;" />
+      <div class="title" style="font-size: 18px; font-weight: bold; margin-bottom: 4px; color: #234f1e;">Approved Leave Report</div>
+      <div class="subtitle" style="font-size: 14px; margin-bottom: 8px; color: #666;">Food Trip Attendance System</div>
+      <div style="font-size: 13px;">Month: ${month}/${year}</div>
+    </div>
+    
+    <div class="user-section" style="margin-bottom: 20px;">
+      <div class="user-header" style="background-color: #f5f5f5; padding: 8px; margin-bottom: 8px; font-weight: bold; text-align: center; border-radius: 4px;">Employee Leave Details</div>
+      <div class="user-info" style="display: flex; align-items: center; margin-bottom: 15px; padding: 10px; border: 1px solid #eee; border-radius: 4px;">
+        <div style="margin-right: 15px;">
+          ${userImage}
+        </div>
+        <div class="user-details">
+          <div class="user-name" style="font-weight: bold; font-size: 16px; margin-bottom: 4px;">${username}</div>
+          ${userPosition ? `<div class="user-position" style="font-size: 14px; color: #666;">${userPosition}</div>` : ''}
+        </div>
+      </div>
+      <table class="leave-table" style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Start Date</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">End Date</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Duration (Days)</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Leave Type</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+  ${leaves.map(leave => {
+    let leaveType = 'Not specified';
+    if (leave.type) {
+      leaveType = leave.type;
+    } else if (leave.leaveType) {
+      leaveType = leave.leaveType;
+    } else if (leave.leave_type) {
+      leaveType = leave.leave_type;
+    }
+    
+    return `
+          <tr>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leave.startDate || 'N/A'}</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leave.endDate || 'N/A'}</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leave.duration || 'N/A'} days</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leaveType}</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leave.reason || 'Not specified'}</td>
+          </tr>
+  `}).join('')}
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="report-footer" style="text-align: center; margin-top: 20px; font-size: 10px; color: #666; border-top: 1px solid #ddd; padding-top: 8px;">
+      Page 1 of 2 | Report generated on ${new Date().toLocaleDateString('en-US')} at ${new Date().toLocaleTimeString('en-US')} | Designed by Ahmed Said Shahin
+    </div>
+  </div>
+  
+  <div class="print-page">
+    <div class="header" style="text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #234f1e;">
+      <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="logo" style="height: 70px; margin-bottom: 8px;" />
+      <div class="title" style="font-size: 18px; font-weight: bold; margin-bottom: 4px; color: #234f1e;">Leave Summary</div>
+      <div class="subtitle" style="font-size: 14px; margin-bottom: 8px; color: #666;">Food Trip Attendance System</div>
+      <div style="font-size: 13px;">Month: ${month}/${year}</div>
+    </div>
+    
+    <div class="user-section" style="margin-bottom: 20px;">
+      <div class="user-header" style="background-color: #f5f5f5; padding: 8px; margin-bottom: 8px; font-weight: bold; text-align: center; border-radius: 4px;">Employee Information</div>
+      <div class="user-info" style="display: flex; align-items: center; margin-bottom: 15px; padding: 10px; border: 1px solid #eee; border-radius: 4px;">
+        <div style="margin-right: 15px;">
+          ${userImage}
+        </div>
+        <div class="user-details">
+          <div class="user-name" style="font-weight: bold; font-size: 16px; margin-bottom: 4px;">${username}</div>
+          ${userPosition ? `<div class="user-position" style="font-size: 14px; color: #666;">${userPosition}</div>` : ''}
+        </div>
+      </div>
+      
+      <div class="user-header" style="background-color: #f5f5f5; padding: 8px; margin-bottom: 8px; font-weight: bold; text-align: center; border-radius: 4px; margin-top: 15px;">Leave Summary</div>
+      <table class="summary-table" style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px;">
+        <thead>
+          <tr>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Leave Type</th>
+            <th style="border: 1px solid #ddd; padding: 8px; text-align: center; background-color: #234f1e; color: white;">Total Days</th>
+          </tr>
+        </thead>
+        <tbody>
+  ${Object.entries(leaveTypeCounts).map(([type, days]) => `
+          <tr>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${type}</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${days}</td>
+          </tr>
+  `).join('')}
+          <tr style="font-weight: bold; background-color: #f9f9f9;">
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">Total</td>
+            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${leaves.reduce((sum, leave) => sum + (leave.duration || 1), 0)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="signature-section" style="display: flex; justify-content: space-between; margin-top: 40px;">
+      <div class="signature-box" style="width: 200px; text-align: center;">
+        <div class="signature-line" style="border-top: 1px solid #000; width: 100%; margin-top: 40px; padding-top: 5px;"></div>
+        <div style="font-size: 12px;">HR Manager Signature</div>
+      </div>
+      <div class="signature-box" style="width: 200px; text-align: center;">
+        <div class="signature-line" style="border-top: 1px solid #000; width: 100%; margin-top: 40px; padding-top: 5px;"></div>
+        <div style="font-size: 12px;">General Manager Signature</div>
+      </div>
+    </div>
+    
+    <div class="report-footer" style="text-align: center; margin-top: 20px; font-size: 10px; color: #666; border-top: 1px solid #ddd; padding-top: 8px;">
+      Page 2 of 2 | Report generated on ${new Date().toLocaleDateString('en-US')} at ${new Date().toLocaleTimeString('en-US')} | Designed by Ahmed Said Shahin
+    </div>
+  </div>
+      `;
+    };
+    
+    // CSS للطباعة
+    const printStyles = `
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 1cm;
+  }
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 0; 
+    padding: 0;
+    color: #333;
+    line-height: 1.4;
+  }
+  .print-page { 
+    page-break-after: always; 
+    width: 100%;
+    height: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .print-page:last-child { 
+    page-break-after: auto; 
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 6px;
+    text-align: center;
+    border: 1px solid #ddd;
+  }
+  th {
+    background-color: #234f1e;
+    color: white;
+    font-weight: bold;
+  }
+  .user-header {
+    background-color: #f5f5f5;
+    padding: 8px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #234f1e;
+  }
+  .title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #234f1e;
+  }
+  .subtitle {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #666;
+  }
+  .user-info {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+    padding: 8px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+  }
+  .signature-section {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    margin-bottom: 20px;
+  }
+  .signature-box {
+    width: 180px;
+    text-align: center;
+  }
+  .signature-line {
+    border-top: 1px solid #000;
+    width: 100%;
+    margin-top: 30px;
+    padding-top: 5px;
+  }
+  .report-footer {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 9px;
+    color: #666;
+    border-top: 1px solid #ddd;
+    padding-top: 6px;
+  }
+  @media print {
+    body {
+      padding: 0;
+      margin: 0;
+    }
+    .print-page {
+      padding: 15mm;
+      height: 277mm;
+      width: 190mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+  }
+</style>
+    `;
+    
+    // إضافة CSS إلى النافذة
+    printContent = `<html dir="ltr"><head><title>Approved Leave Report - ${month}/${year}</title>${printStyles}</head><body>`;
+    
+    // إنشاء محتوى لكل مستخدم
+    const processUsers = async () => {
+      for (const [username, leaves] of Object.entries(leavesByUser)) {
+        const userContent = await createUserPrintContent(username, leaves);
+        printContent += userContent;
+      }
+      
+      printContent += '</body></html>';
+      
+      // كتابة المحتوى في النافذة وفتح نافذة الطباعة
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      
+      // تأخير الطباعة لضمان تحميل المحتوى بالكامل
+      setTimeout(() => {
+        printWindow.print();
+      }, 1000);
+    };
+    
+    processUsers();
+  });
+}
+
+// عرض تفاصيل طلب الإجازة
+function viewLeaveDetails(requestId) {
+  currentLeaveRequestId = requestId;
+  
+  const ref = database.ref(`leaveRequests/${requestId}`);
+  ref.once("value", snapshot => {
+    const requestData = snapshot.val();
+    
+    // عرض صورة المستخدم
+    const userImage = document.getElementById('leave-user-image');
+    const defaultIcon = document.getElementById('default-leave-user-icon');
+    
+    database.ref(`users/${requestData.user}`).once("value", userSnapshot => {
+      const userData = userSnapshot.val();
+      
+      if (userData && userData.image) {
+        userImage.src = userData.image;
+        userImage.onload = function() {
+          userImage.classList.remove('hidden');
+          defaultIcon.classList.add('hidden');
+        };
+        userImage.onerror = function() {
+          userImage.classList.add('hidden');
+          defaultIcon.classList.remove('hidden');
+        };
+      } else {
+        userImage.classList.add('hidden');
+        defaultIcon.classList.remove('hidden');
+      }
+      
+      // عرض المنصب
+      document.getElementById('leave-user-position').textContent = userData.position || "Not specified";
+    });
+    
+    // تعبئة بيانات الطلب
+    document.getElementById('leave-user-name').textContent = requestData.user;
+    document.getElementById('leave-request-date').textContent = new Date(requestData.requestDate).toLocaleDateString();
+    document.getElementById('leave-start-date').textContent = requestData.startDate;
+    document.getElementById('leave-end-date').textContent = requestData.endDate;
+    document.getElementById('leave-duration').textContent = `${requestData.duration} day(s)`;
+    document.getElementById('leave-reason-detail').textContent = requestData.reason || 'No reason provided';
+    document.getElementById('leave-type-detail').textContent = requestData.type || requestData.leaveType || 'Not specified';
+    document.getElementById('leave-status').textContent = requestData.status;
+    
+    // إخفاء أزرار الموافقة/الرفض إذا تم اتخاذ قرار بالفعل
+    const leaveActions = document.getElementById('leave-actions');
+    if (requestData.status === "approved") {
+      leaveActions.innerHTML = '<button class="print-btn" id="print-leave-btn" onclick="printLeaveApproval()"><i class="fas fa-print"></i> Print Approval</button>';
+    } else if (requestData.status === "rejected") {
+      leaveActions.innerHTML = '<button class="print-btn" id="print-leave-btn" onclick="printLeaveApproval()"><i class="fas fa-print"></i> Print Rejection</button>';
+    } else {
+      leaveActions.innerHTML = `
+        <button class="approve-btn" onclick="approveLeaveRequest()"><i class="fas fa-check"></i> Approve</button>
+        <button class="reject-btn" onclick="showRejectReasonForm()"><i class="fas fa-times"></i> Reject</button>
+      `;
+    }
+    
+    // عرض إحصائيات الإجازات
+    updateLeaveStats(requestData.user);
+    
+    // عرض النموذج
+    document.getElementById('leave-details-modal').classList.remove('hidden');
+  });
+}
+
+// تحديث إحصائيات الإجازات
+function updateLeaveStats(username) {
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
+  
+  const ref = database.ref('leaveRequests')
+    .orderByChild('user')
+    .equalTo(username);
+  
+  ref.once("value", snapshot => {
+    let monthLeaves = 0;
+    let yearLeaves = 0;
+    
+    snapshot.forEach(request => {
+      const requestData = request.val();
+      if (requestData.status === "approved") {
+        const requestDate = new Date(requestData.startDate);
+        const requestMonth = requestDate.getMonth() + 1;
+        const requestYear = requestDate.getFullYear();
+        
+        if (requestMonth === currentMonth && requestYear === currentYear) {
+          monthLeaves += requestData.duration;
+        }
+        
+        if (requestYear === currentYear) {
+          yearLeaves += requestData.duration;
+        }
+      }
+    });
+    
+    document.getElementById('total-leaves-month').textContent = monthLeaves;
+    document.getElementById('total-leaves-year').textContent = yearLeaves;
+  });
+}
+
+// إغلاق تفاصيل طلب الإجازة
+function closeLeaveDetails() {
+  document.getElementById('leave-details-modal').classList.add('hidden');
+  document.getElementById('reject-reason-form').classList.add('hidden');
+}
+
+// الموافقة على طلب الإجازة
+function approveLeaveRequest() {
+  if (!currentLeaveRequestId) return;
+  
+  const ref = database.ref(`leaveRequests/${currentLeaveRequestId}`);
+  ref.update({ status: "approved" })
+    .then(() => {
+      // تسجيل الإجازة في سجل الحضور
+      registerApprovedLeave();
+      
+      showNotification("Leave request approved", "success");
+      document.getElementById('leave-status').textContent = "approved";
+      
+      // تحديث واجهة الأزرار بعد الموافقة
+      const leaveActions = document.getElementById('leave-actions');
+      leaveActions.innerHTML = '<button class="print-btn" id="print-leave-btn" onclick="printLeaveApproval()"><i class="fas fa-print"></i> Print Approval</button>';
+      
+      // إظهار إشعار للمستخدم
+      const username = document.getElementById('leave-user-name').textContent;
+      checkLeaveRequestStatus(username);
+      
+      viewLeaveRequests();
+    })
+    .catch(error => {
+      showNotification("Failed to approve leave: " + error.message, "error");
+    });
+}
+
+// تسجيل الإجازة في سجل الحضور
+function registerApprovedLeave() {
+  const ref = database.ref(`leaveRequests/${currentLeaveRequestId}`);
+  ref.once("value", snapshot => {
+    const requestData = snapshot.val();
+    const user = requestData.user;
+    const startDate = new Date(requestData.startDate);
+    const endDate = new Date(requestData.endDate);
+    
+    // تسجيل كل يوم في نطاق الإجازة
+    for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
+      const dateStr = date.toISOString().split('T')[0];
+      const leaveRef = database.ref(`attendance/${user}/${dateStr}`);
+      
+      leaveRef.update({
+        leave: true,
+        leaveRequestId: currentLeaveRequestId,
+        leaveApproved: true,
+        leaveDate: dateStr
+      });
+    }
+  });
+}
+
+// عرض نموذج سبب الرفض
+function showRejectReasonForm() {
+  document.getElementById('reject-reason-form').classList.remove('hidden');
+}
+
+// إخفاء نموذج سبب الرفض
+function hideRejectReasonForm() {
+  document.getElementById('reject-reason-form').classList.add('hidden');
+  document.getElementById('reject-reason').value = '';
+}
+
+// رفض طلب الإجازة
+function rejectLeaveRequest() {
+  if (!currentLeaveRequestId) return;
+  
+  const rejectReason = document.getElementById('reject-reason').value.trim();
+  const updates = {
+    status: "rejected",
+    rejectReason: rejectReason || null
+  };
+  
+  const ref = database.ref(`leaveRequests/${currentLeaveRequestId}`);
+  ref.update(updates)
+    .then(() => {
+      showNotification("Leave request rejected", "success");
+      document.getElementById('leave-status').textContent = "rejected";
+      document.getElementById('reject-reason-form').classList.add('hidden');
+      
+      // تحديث واجهة الأزرار بعد الرفض
+      const leaveActions = document.getElementById('leave-actions');
+      leaveActions.innerHTML = '<button class="print-btn" id="print-leave-btn" onclick="printLeaveApproval()"><i class="fas fa-print"></i> Print Rejection</button>';
+      
+      // إظهار إشعار للمستخدم
+      const username = document.getElementById('leave-user-name').textContent;
+      checkLeaveRequestStatus(username);
+      
+      viewLeaveRequests();
+    })
+    .catch(error => {
+      showNotification("Failed to reject leave: " + error.message, "error");
+    });
+}
+
+// طباعة موافقة الإجازة
+function printLeaveApproval() {
+  const ref = database.ref(`leaveRequests/${currentLeaveRequestId}`);
+  ref.once("value", snapshot => {
+    const requestData = snapshot.val();
+    
+    database.ref(`users/${requestData.user}`).once("value", userSnapshot => {
+      const userData = userSnapshot.val();
+      
+      const leaveType = requestData.type || requestData.leaveType || 'Not specified';
+      
+      const printContent = `
+<html>
+<head>
+<title>Leave ${requestData.status === "approved" ? "Approval" : "Rejection"}</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  .header { text-align: center; margin-bottom: 20px; }
+  .logo { height: 80px; margin-bottom: 10px; }
+  .title { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+  .subtitle { font-size: 16px; margin-bottom: 20px; }
+  .user-info { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+  .user-image { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; }
+  .leave-details { margin-bottom: 20px; }
+  .detail-row { display: flex; margin-bottom: 5px; }
+  .detail-label { font-weight: bold; width: 150px; }
+  .signature-section { display: flex; justify-content: space-between; margin-top: 50px; }
+  .signature-box { width: 200px; text-align: center; }
+  .signature-line { border-top: 1px solid #000; width: 100%; margin-top: 50px; }
+  .print-footer { text-align: center; margin-top: 20px; font-size: 10px; color: #666; }
+  @media print { body { padding: 20px; } }
+</style>
+</head>
+<body>
+  <div class="header">
+    <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="logo" />
+    <div class="title">Leave ${requestData.status === "approved" ? "Approval" : "Rejection"}</div>
+    <div class="subtitle">Food Trip Attendance System</div>
+  </div>
+  
+  <div class="user-info">
+    <div class="user-image-container">
+      ${userData.image ? `<img src="${userData.image}" class="user-image">` : '<i class="fas fa-user" style="font-size:50px;color:#ccc;"></i>'}
+    </div>
+    <div class="user-name">${requestData.user}</div>
+    <div class="user-position">${userData.position || "Not specified"}</div>
+  </div>
+  
+  <div class="leave-details">
+    <div class="detail-row">
+      <div class="detail-label">${requestData.status === "approved" ? "Approval" : "Rejection"} Date:</div>
+      <div>${new Date().toLocaleDateString()}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Leave Type:</div>
+      <div>${leaveType}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Leave Dates:</div>
+      <div>${requestData.startDate} ${requestData.endDate !== requestData.startDate ? ' - ' + requestData.endDate : ''}</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Duration:</div>
+      <div>${requestData.duration} day(s)</div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-label">Reason:</div>
+      <div>${requestData.reason || 'Not specified'}</div>
+    </div>
+    ${requestData.status === "rejected" && requestData.rejectReason ? `
+    <div class="detail-row">
+      <div class="detail-label">Rejection Reason:</div>
+      <div>${requestData.rejectReason}</div>
+    </div>
+    ` : ''}
+    <div class="detail-row">
+      <div class="detail-label">Status:</div>
+      <div>${requestData.status.charAt(0).toUpperCase() + requestData.status.slice(1)}</div>
+    </div>
+  </div>
+  
+  <div class="signature-section">
+    <div class="signature-box">
+      <div class="signature-line"></div>
+      <div>Employee Signature</div>
+    </div>
+    <div class="signature-box">
+      <div class="signature-line"></div>
+      <div>HR Manager Signature</div>
+    </div>
+  </div>
+  
+  <div class="print-footer">
+    Report generated at ${new Date().toLocaleString()} | Designed by Ahmed Said Shahin
+  </div>
+</body>
+</html>
+      `;
+      
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 500);
+    });
+  });
+}
+
+// ==================== نظام الحضور والانصراف ====================
+
+// دالة محدثة لتحديد الشيفتات بناءً على وقت الدخول والخروج
+function determineShifts(checkInTime, checkOutTime, operationalDay) {
+  const isFriday = operationalDay === 5;
+  const shifts = isFriday ? SHIFT_TIMES.friday : SHIFT_TIMES.weekday;
+  
+  const checkInMinutes = timeToMinutes(checkInTime);
+  let checkOutMinutes = timeToMinutes(checkOutTime);
+  
+  if (checkOutMinutes < checkInMinutes) {
+    checkOutMinutes += 24 * 60;
+  }
+  
+  let workedShifts = [];
+  
+  for (const [shiftName, shiftTimes] of Object.entries(shifts)) {
+    let shiftStart = shiftTimes.start;
+    let shiftEnd = shiftTimes.end;
+    
+    if (shiftEnd < shiftStart) {
+      shiftEnd += 24 * 60;
+    }
+    
+    if (checkInMinutes < shiftEnd && checkOutMinutes > shiftStart) {
+      workedShifts.push(shiftName.replace('shift', ''));
+    }
+  }
+  
+  return workedShifts;
+}
+
+// دالة محدثة لحساب عدد الشيفتات
+function calculateShifts(checkInTime, checkOutTime, operationalDay) {
+  const workedHours = parseFloat(calculateWorkedHoursAdvanced(checkInTime, checkOutTime));
+  const workedShifts = determineShifts(checkInTime, checkOutTime, operationalDay);
+  
+  if (workedShifts.length === 0) {
+    return [];
+  }
+  
+  const shiftOptions = [];
+  const checkInMinutes = timeToMinutes(checkInTime);
+  const isFriday = operationalDay === 5;
+  
+  if (isFriday) {
+    if (workedHours >= 22 && workedHours <= 24) {
+      shiftOptions.push('1-2');
+    } else if (checkInMinutes >= 8*60 && checkInMinutes < 20*60) {
+      shiftOptions.push('1'); // الشيفت الأول (8 ص - 8 م)
+    } else if (checkInMinutes >= 20*60 || checkInMinutes < 8*60) {
+      shiftOptions.push('2'); // الشيفت الثاني (8 م - 8 ص)
+    }
+  } else {
+    if (workedHours >= 6 && workedHours < 15) {
+      if (checkInMinutes >= 8*60 && checkInMinutes < 16*60) {
+        shiftOptions.push('1');
+      } else if (checkInMinutes >= 16*60 && checkInMinutes < 24*60) {
+        shiftOptions.push('2');
+      } else if (checkInMinutes >= 0 && checkInMinutes < 8*60) {
+        shiftOptions.push('3');
+      }
+    }
+    else if (workedHours >= 15 && workedHours < 22) {
+      if (checkInMinutes >= 8*60 && checkInMinutes < 16*60) {
+        shiftOptions.push('1-2');
+      } else if (checkInMinutes >= 16*60) {
+        shiftOptions.push('2-3');
+      }
+    }
+    else if (workedHours >= 22 && workedHours <= 24) {
+      shiftOptions.push('1-2-3');
+    }
+  }
+  
+  return shiftOptions;
+}
+
+// دالة محدثة لحساب ساعات العمل
+function calculateWorkedHoursAdvanced(start, end) {
+  const startMinutes = parseInt(start.split(':')[0]) * 60 + parseInt(start.split(':')[1]);
+  let endMinutes = parseInt(end.split(':')[0]) * 60 + parseInt(end.split(':')[1]);
+
+  let diffMinutes;
+  if (endMinutes < startMinutes) {
+    diffMinutes = (24 * 60) - startMinutes + endMinutes;
+  } else {
+    diffMinutes = endMinutes - startMinutes;
+  }
+
+  const hours = Math.floor(diffMinutes / 60);
+  const minutes = diffMinutes % 60;
+
+  return (hours + minutes / 60).toFixed(2);
+}
+
+// دالة محدثة لتسجيل الدخول مع التحقق من الموقع الجغرافي
+async function checkIn() {
+  playClickSound();
+  const username = document.getElementById("user-name").innerText;
+  
+  try {
+    await checkLocation();
+    
+    const localTime = await getLocalTime();
+    
+    if (!localTime.valid) {
+      showNotification("Cannot check in with incorrect device time", "error");
+      return;
+    }
+    
+    const date = localTime.date;
+    const time = localTime.time;
+    
+    // التحقق من وجود إجازة في هذا اليوم
+    const leaveRef = database.ref(`attendance/${username}/${date}`);
+    const leaveSnapshot = await leaveRef.once("value");
+    
+    if (leaveSnapshot.exists() && leaveSnapshot.val().leave) {
+      showNotification("You are on approved leave today", "info");
+      return;
+    }
+    
+    // التحقق من وجود تسجيل يدوي
+const ref = database.ref(`attendance/${username}/${date}`);
+const snapshot = await ref.once("value");
+
+if (snapshot.exists() && snapshot.val().manualEntry) {
+  showNotification("Attendance already registered manually for today", "info");
+  return;
+}
+
+// التحقق من وجود تسجيل دخول فعلي مسبقاً في قاعدة البيانات
+if (snapshot.exists() && snapshot.val().checkIn) {
+  showNotification("You have already checked in today", "error");
+  return;
+}
+
+    
+    ref.update({ checkIn: time })
+      .then(() => {
+        document.getElementById("check-in-btn").classList.add("hidden");
+        document.getElementById("check-out-btn").classList.remove("hidden");
+        document.getElementById("status-text").innerText = "Currently checked in";
+        document.getElementById("status-indicator").className = "status-indicator status-checked-in";
+        document.getElementById("location-error").classList.add("hidden");
+        
+        lastCheckInDate = date;
+        localStorage.setItem('lastCheckInDate', date);
+        
+        const now = new Date();
+        const checkInTime = now.toLocaleTimeString();
+        const checkInDate = now.toLocaleDateString();
+        showNotification(`Checked in successfully at ${checkInTime} on ${checkInDate}`, 'success');
+        
+        updateWorkStats(username);
+        scheduleShiftEndNotification(username, date, time);
+      })
+      .catch(error => {
+        showNotification('Failed to check in: ' + error.message, 'error');
+      });
+  } catch (error) {
+    document.getElementById("location-error").textContent = error;
+    document.getElementById("location-error").classList.remove("hidden");
+    showNotification(error, 'error');
+  }
+}
+
+// دالة محدثة لتأكيد تسجيل الخروج
+async function confirmCheckOut() {
+  playClickSound();
+  const username = document.getElementById("user-name").innerText;
+  
+  try {
+    await checkLocation();
+    
+    const localTime = await getLocalTime();
+    
+    if (!localTime.valid) {
+      showNotification("Cannot check out with incorrect device time", 'error');
+      return;
+    }
+    
+    const date = localTime.date;
+    
+    const ref = database.ref(`attendance/${username}/${date}`);
+    const snapshot = await ref.once("value");
+    
+    if (snapshot.exists() && snapshot.val().manualEntry) {
+      showNotification("Attendance already registered manually for today", 'info');
+      return;
+    }
+    
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      if (data.checkIn && !data.checkOut) {
+        const checkInTime = data.checkIn;
+        const checkOutTime = localTime.time;
+        
+        const operationalDay = new Date(date).getDay();
+        const availableShifts = calculateShifts(checkInTime, checkOutTime, operationalDay);
+        
+        const checkOutMinutes = timeToMinutes(checkOutTime);
+        const isFriday = operationalDay === 5;
+        let allowEarlyCheckout = false;
+        
+        if (isFriday) {
+          const shifts = SHIFT_TIMES.friday;
+          for (const shift of availableShifts) {
+            const shiftParts = shift.split('-');
+            for (const part of shiftParts) {
+              const shiftTime = shifts[`shift${part}`];
+              if (checkOutMinutes >= shiftTime.earlyExit && checkOutMinutes <= shiftTime.end) {
+                allowEarlyCheckout = true;
+                break;
+              }
+            }
+            if (allowEarlyCheckout) break;
+          }
+        } else {
+          const shifts = SHIFT_TIMES.weekday;
+          for (const shift of availableShifts) {
+            const shiftParts = shift.split('-');
+            for (const part of shiftParts) {
+              const shiftTime = shifts[`shift${part}`];
+              if (checkOutMinutes >= shiftTime.earlyExit && checkOutMinutes <= shiftTime.end) {
+                allowEarlyCheckout = true;
+                break;
+              }
+            }
+            if (allowEarlyCheckout) break;
+          }
+        }
+        
+        if (availableShifts.length === 0 && !allowEarlyCheckout) {
+          showConfirmationDialog(
+            "Invalid Work Duration",
+            `Your work duration (${checkInTime} - ${checkOutTime}) doesn't match any valid shift pattern. Your attendance will be recorded but not counted in any shift.`,
+            () => checkOut("0", checkInTime, checkOutTime),
+            () => {}
+          );
+        } else if (allowEarlyCheckout) {
+          const workedShifts = determineShifts(checkInTime, checkOutTime, operationalDay);
+          if (workedShifts.length > 0) {
+            checkOut(workedShifts.join('-'), checkInTime, checkOutTime);
+          } else {
+            checkOut("0", checkInTime, checkOutTime);
+          }
+        } else {
+          showShiftOptions(availableShifts).then(selectedShift => {
+            if (selectedShift) {
+              checkOut(selectedShift, checkInTime, checkOutTime);
+            }
+          });
+        }
+      }
+    }
+  } catch (error) {
+    document.getElementById("location-error").textContent = error;
+    document.getElementById("location-error").classList.remove("hidden");
+    showNotification(error, 'error');
+  }
+}
+
+// دالة محدثة لتسجيل الخروج
+async function checkOut(shifts, checkInTime, checkOutTime) {
+  playClickSound();
+  const username = document.getElementById("user-name").innerText;
+  const localTime = await getLocalTime();
+  const date = localTime.date;
+  const time = localTime.time;
+  
+  const workedHours = calculateWorkedHoursAdvanced(checkInTime || localTime.time, checkOutTime || time);
+  const ref = database.ref(`attendance/${username}/${date}`);
+  
+  ref.update({ 
+    checkOut: time, 
+    workedHours,
+    shifts: shifts || '1'
+  })
+  .then(() => {
+    document.getElementById("check-out-btn").classList.add("hidden");
+    document.getElementById("goodbye-message").classList.remove("hidden");
+    document.getElementById("status-text").innerText = "Work completed for today";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+    document.getElementById("location-error").classList.add("hidden");
+    
+    showNotification('Checked out successfully. Thank you for your work today!', 'success');
+    updateWorkStats(username);
+    cancelScheduledNotifications();
+  })
+  .catch(error => {
+    showNotification('Failed to check out: ' + error.message, 'error');
+  });
+}
+
+// دالة لجدولة إشعار نهاية الشيفت
+function scheduleShiftEndNotification(username, date, checkInTime) {
+  const checkInMinutes = timeToMinutes(checkInTime);
+  const operationalDay = new Date(date).getDay();
+  const isFriday = operationalDay === 5;
+  const shifts = isFriday ? SHIFT_TIMES.friday : SHIFT_TIMES.weekday;
+  
+  let currentShift = null;
+  for (const [shiftName, shiftTimes] of Object.entries(shifts)) {
+    let shiftStart = shiftTimes.start;
+    let shiftEnd = shiftTimes.end;
+    
+    if (shiftEnd < shiftStart) {
+      shiftEnd += 24 * 60;
+    }
+    
+    if (checkInMinutes >= shiftStart && checkInMinutes <= shiftEnd) {
+      currentShift = shiftTimes;
+      break;
+    }
+  }
+  
+  if (currentShift) {
+    const notificationTime = currentShift.end - 15;
+    const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes();
+    let minutesUntilNotification = notificationTime - nowMinutes;
+    
+    if (minutesUntilNotification < 0) {
+      minutesUntilNotification += 24 * 60 * 1000;
+    }
+    
+    setTimeout(() => {
+      if (Notification.permission === 'granted') {
+        new Notification('Shift Ending Soon', {
+          body: 'Your shift will end in 15 minutes. Please prepare to check out.',
+          icon: 'https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png'
+        });
+      } else {
+        showNotification('Your shift will end in 15 minutes. Please prepare to check out.', 'info');
+      }
+    }, minutesUntilNotification * 60 * 1000);
+  }
+}
+
+// دالة لإلغاء الإشعارات المجدولة
+function cancelScheduledNotifications() {
+  // يمكنك استخدام clearTimeout إذا كنت تحتفظ بمعرفات المؤقتات
+}
+
+// ==================== نظام النسخ الاحتياطي ====================
+
+async function createBackup() {
+  try {
+    if (isAdmin) {
+      showNotification("Creating backup...", "info");
+    }
+    
+    const attendanceData = await getAllAttendanceData();
+    const usersData = await getAllUsersData();
+    const devicesData = await getAllDevicesData();
+    const leaveRequestsData = await getAllLeaveRequestsData();
+    
+    const backupData = {
+      attendance: attendanceData,
+      users: usersData,
+      devices: devicesData,
+      leaveRequests: leaveRequestsData,
+      timestamp: new Date().toISOString()
+    };
+    
+    const backupRef = database.ref('backups').push();
+    await backupRef.set({
+      data: backupData,
+      timestamp: new Date().getTime(),
+      date: new Date().toLocaleDateString(),
+      time: new Date().toLocaleTimeString(),
+      size: JSON.stringify(backupData).length
+    });
+    
+    if (isAdmin) {
+      showNotification("Backup created successfully!", "success");
+    }
+    return backupData;
+  } catch (error) {
+    console.error("Error creating backup:", error);
+    if (isAdmin) {
+      showNotification("Failed to create backup: " + error.message, "error");
+    }
+    throw error;
+  }
+}
+
+async function createBackupNow() {
+  try {
+    await createBackup();
+    viewBackupHistory();
+  } catch (error) {
+    console.error("Error creating backup:", error);
+  }
+}
+
+async function downloadBackup() {
+  try {
+    const backupData = await createBackup();
+    
+    const jsonData = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonData], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AttendanceBackup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Backup downloaded successfully', 'success');
+  } catch (error) {
+    showNotification('Failed to create backup: ' + error.message, 'error');
+  }
+}
+
+function restoreBackup() {
+  document.getElementById('backupFile').click();
+}
+
+document.getElementById('backupFile').addEventListener('change', async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  
+  try {
+    const fileContent = await readFileAsText(file);
+    const backupData = JSON.parse(fileContent);
+    
+    showConfirmationDialog(
+      'Confirm Backup Restore',
+      'Are you sure you want to restore this backup? All current data will be replaced.',
+      async () => {
+        await database.ref('attendance').set(backupData.attendance);
+        await database.ref('users').set(backupData.users);
+        await database.ref('deviceFingerprints').set(backupData.devices);
+        await database.ref('leaveRequests').set(backupData.leaveRequests);
+        
+        showNotification('Backup restored successfully', 'success');
+      }
+    );
+  } catch (error) {
+    showNotification('Failed to restore backup: ' + error.message, 'error');
+  }
+});
+
+function viewBackupHistory() {
+  const backupHistory = document.getElementById('backup-history');
+  backupHistory.classList.toggle('hidden');
+  
+  if (backupHistory.classList.contains('hidden')) return;
+  
+  const backupList = document.getElementById('backup-list');
+  backupList.innerHTML = '<p>Loading backup history...</p>';
+  
+  const ref = database.ref('backups').orderByChild('timestamp');
+  ref.once("value", snapshot => {
+    if (!snapshot.exists() || snapshot.numChildren() === 0) {
+      backupList.innerHTML = '<p>No backups found</p>';
+      return;
+    }
+    
+    let html = '';
+    snapshot.forEach(backupSnapshot => {
+      const backup = backupSnapshot.val();
+      const date = new Date(backup.timestamp).toLocaleString();
+      const sizeKB = (backup.size / 1024).toFixed(2);
+      
+      html += `
+<div class="backup-item">
+  <div class="backup-info">
+  <div><strong>${backup.date} ${backup.time}</strong></div>
+  <div>Size: ${sizeKB} KB</div>
+  </div>
+  <div class="backup-actions">
+  <button class="backup-btn" onclick="restoreFromHistory('${backupSnapshot.key}')">Restore</button>
+  <button class="delete-btn" onclick="deleteBackup('${backupSnapshot.key}')">Delete</button>
+  <button class="backup-btn" onclick="downloadSpecificBackup('${backupSnapshot.key}')">Download</button>
+  </div>
+</div>
+`;
+    });
+    
+    backupList.innerHTML = html;
+  });
+}
+
+async function downloadSpecificBackup(backupId) {
+  try {
+    const snapshot = await database.ref(`backups/${backupId}`).once("value");
+    const backupData = snapshot.val().data;
+    
+    const jsonData = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([jsonData], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `AttendanceBackup_${backupId}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Backup downloaded successfully', 'success');
+  } catch (error) {
+    showNotification('Failed to download backup: ' + error.message, 'error');
+  }
+}
+
+function restoreFromHistory(backupId) {
+  showConfirmationDialog(
+    "Confirm Restore",
+    "Are you sure you want to restore this backup? All current data will be replaced.",
+    async () => {
+      try {
+        const snapshot = await database.ref(`backups/${backupId}`).once("value");
+        const backupData = snapshot.val().data;
+        
+        await database.ref('attendance').set(backupData.attendance);
+        await database.ref('users').set(backupData.users);
+        await database.ref('deviceFingerprints').set(backupData.devices);
+        await database.ref('leaveRequests').set(backupData.leaveRequests);
+        
+        showNotification('Backup restored successfully', 'success');
+      } catch (error) {
+        showNotification('Failed to restore backup: ' + error.message, 'error');
+      }
+    }
+  );
+}
+
+function deleteBackup(backupId) {
+  showConfirmationDialog(
+    "Confirm Delete",
+    "Are you sure you want to delete this backup? This action cannot be undone.",
+    async () => {
+      try {
+        await database.ref(`backups/${backupId}`).remove();
+        showNotification('Backup deleted successfully', 'success');
+        viewBackupHistory();
+      } catch (error) {
+        showNotification('Failed to delete backup: ' + error.message, 'error');
+      }
+    }
+  );
+}
+
+function scheduleDailyBackups() {
+  if (backupInterval) {
+    clearInterval(backupInterval);
+  }
+  
+  if (!autoBackupEnabled) return;
+  
+  const now = new Date();
+  const [hours, minutes] = backupTime.split(':').map(Number);
+  const backupTimeToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    hours,
+    minutes,
+    0
+  );
+  
+  let timeUntilBackup = backupTimeToday - now;
+  
+  if (timeUntilBackup < 0) {
+    timeUntilBackup += 24 * 60 * 60 * 1000;
+  }
+  
+  setTimeout(() => {
+    createBackup().catch(error => {
+      console.error("Scheduled backup failed:", error);
+    });
+    
+    backupInterval = setInterval(() => {
+      createBackup().catch(error => {
+        console.error("Daily backup failed:", error);
+      });
+    }, 24 * 60 * 60 * 1000);
+  }, timeUntilBackup);
+  
+  if (isAdmin) {
+    showNotification(`Auto backup scheduled for ${backupTime} daily`, "info");
+  }
+}
+
+// ==================== إدارة المستخدمين ====================
+
+function showAddUserForm() {
+  playClickSound();
+  document.getElementById('add-user-form').classList.remove('hidden');
+}
+
+function hideAddUserForm() {
+  playClickSound();
+  document.getElementById('add-user-form').classList.add('hidden');
+  document.getElementById('new-username').value = '';
+  document.getElementById('new-password').value = '';
+  document.getElementById('new-position').value = '';
+  document.getElementById('new-department').value = '';
+  document.getElementById('new-image').value = '';
+}
+
+function addUser() {
+  playClickSound();
+  const username = document.getElementById("new-username").value.trim();
+  const password = document.getElementById("new-password").value.trim();
+  const position = document.getElementById("new-position").value.trim();
+  const department = document.getElementById("new-department").value.trim();
+  const imageUrl = document.getElementById("new-image").value.trim();
+  
+  if (!username || !password) {
+    showNotification("Username and password are required", 'error');
+    return;
+  }
+  
+  if (!department) {
+    showNotification("Please select a department", 'error');
+    return;
+  }
+  
+  const ref = database.ref(`users/${username}`);
+  ref.once("value", snapshot => {
+    if (snapshot.exists()) {
+      showNotification(`User '${username}' already exists. Please choose a different name.`, 'error');
+      return;
+    }
+    
+    ref.set({ 
+      password, 
+      position: position || "",
+      department: department || "",
+      image: imageUrl || "" 
+    })
+    .then(() => {
+      showNotification("User added successfully!", 'success');
+      hideAddUserForm();
+      viewUsers();
+      populateUsersDropdown();
+    })
+    .catch(error => {
+      showNotification("Error adding user: " + error.message, 'error');
+    });
+  });
+}
+
+function viewUsers() {
+  playClickSound();
+  const ref = database.ref("users");
+  ref.once("value", snapshot => {
+    let html = "<h3 class='section-title'>Users List</h3><div class='user-list'>";
+    
+    // تجميع المستخدمين حسب الأقسام
+    const usersByDepartment = {};
+    
+    snapshot.forEach(userSnapshot => {
+      if (userSnapshot.key !== "test1" && userSnapshot.key !== "security") {
+        const userData = userSnapshot.val();
+        const department = userData.department || "Not Assigned";
+        
+        if (!usersByDepartment[department]) {
+          usersByDepartment[department] = [];
+        }
+        
+        usersByDepartment[department].push({
+          key: userSnapshot.key,
+          data: userData
+        });
+      }
+    });
+    
+    // عرض المستخدمين مجمعة حسب الأقسام
+    for (const [department, users] of Object.entries(usersByDepartment)) {
+      html += `<div class="department-section" style="margin-bottom: 20px; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">
+                 <h4 style="color: var(--primary-color); margin-bottom: 10px;">${department}</h4>
+                 <div class="department-users" style="display: flex; flex-wrap: wrap; justify-content: center;">`;
+      
+      users.forEach(user => {
+        html += `
+          <div class="user-card">
+            <div class="user-image-container">
+              ${user.data.image ? `<img src="${user.data.image}" class="user-image" alt="${user.key}">` : '<i class="fas fa-user" style="font-size:30px;color:#ccc;"></i>'}
+            </div>
+            <div class="user-name">${user.key}</div>
+            ${user.data.position ? `<div class="user-position">${user.data.position}</div>` : ''}
+            <div class="user-department">${user.data.department || 'Not Assigned'}</div>
+            <div class="user-action">
+              <button class="delete-btn" onclick="deleteUser('${user.key}')">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      html += `</div></div>`;
+    }
+    
+    html += "</div>";
+    document.getElementById("user-list").innerHTML = html;
+    document.getElementById("user-list").classList.remove("hidden");
+    document.getElementById("attendance-table").classList.add("hidden");
+    document.getElementById("leave-requests-section").classList.add("hidden");
+  });
+}
+
+function deleteUser(username) {
+  playClickSound();
+  if (!confirm(`Are you sure you want to delete user "${username}"?`)) return;
+  
+  const userRef = database.ref(`users/${username}`);
+  userRef.remove()
+    .then(() => {
+      const deviceRef = database.ref(`deviceFingerprints/${username}`);
+      deviceRef.remove()
+        .then(() => {
+          showNotification("User deleted successfully and device removed!", 'success');
+          viewUsers();
+          populateUsersDropdown();
+        })
+        .catch(error => {
+          showNotification("User deleted but device removal failed: " + error.message, 'error');
+        });
+    })
+    .catch(error => {
+      showNotification("Error deleting user: " + error.message, 'error');
+    });
+}
+
+function populateUsersDropdown() {
+  const datalist = document.getElementById('users-list');
+  datalist.innerHTML = '';
+  
+  const ref = database.ref('users');
+  ref.once("value", snapshot => {
+    snapshot.forEach(userSnapshot => {
+      if (userSnapshot.key !== "test1" && userSnapshot.key !== "security") {
+        const option = document.createElement('option');
+        option.value = userSnapshot.key;
+        datalist.appendChild(option);
+      }
+    });
+  });
+}
+// ==================== إدارة الأجهزة ====================
+
+function viewDeviceManagement() {
+  playClickSound();
+  const deviceRef = database.ref("deviceFingerprints");
+  const userRef = database.ref("users");
+  
+  Promise.all([deviceRef.once("value"), userRef.once("value")])
+    .then(([deviceSnapshot, userSnapshot]) => {
+      let html = "<h3>Device Assignments</h3><div class='device-list'>";
+      
+      if (!deviceSnapshot.exists() || deviceSnapshot.numChildren() === 0) {
+        html += "<p>No device assignments found</p>";
+      } else {
+        const currentUsers = new Set();
+        userSnapshot.forEach(user => {
+          if (user.key !== "test1" && user.key !== "security") {
+            currentUsers.add(user.key);
+          }
+        });
+        
+        deviceSnapshot.forEach(deviceSnapshot => {
+          const username = deviceSnapshot.key;
+          
+          if (currentUsers.has(username)) {
+            html += `
+<div class="device-item">
+  <span>${username}</span>
+  <div class="device-actions">
+    <button class="temporary-access-btn" onclick="grantTemporaryAccess('${username}')">Allow Once</button>
+    <button class="delete-btn" onclick="resetDevice('${username}')">Reset</button>
+  </div>
+</div>
+`;
+          }
+        });
+      }
+      
+      html += "</div>";
+      document.getElementById("device-list").innerHTML = html;
+      
+      const searchInput = document.getElementById('device-search');
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const deviceItems = document.querySelectorAll('.device-item');
+        
+        deviceItems.forEach(item => {
+          const username = item.querySelector('span').textContent.toLowerCase();
+          if (username.includes(searchTerm)) {
+            item.style.display = 'flex';
+            } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    })
+    .catch(error => {
+      console.error("Error loading device management:", error);
+      showNotification("Failed to load device management: " + error.message, "error");
+    });
+}
+
+function grantTemporaryAccess(username) {
+  playClickSound();
+  if (!confirm(`Grant temporary access to ${username} from another device?`)) return;
+  
+  const ref = database.ref(`temporaryAccess/${username}`);
+  ref.set({
+    allowed: true,
+    timestamp: new Date().getTime()
+  }).then(() => {
+    showNotification("Temporary access granted for next login only", 'success');
+    viewDeviceManagement();
+  }).catch(error => {
+    showNotification("Error granting temporary access: " + error.message, 'error');
+  });
+}
+
+function resetDevice(username) {
+  playClickSound();
+  if (!confirm(`Are you sure you want to reset device for ${username}? They will need to register their device on next login.`)) return;
+  
+  const ref = database.ref(`deviceFingerprints/${username}`);
+  ref.remove()
+    .then(() => {
+      showNotification("Device reset successfully. User will need to register device on next login.", 'success');
+      viewDeviceManagement();
+    })
+    .catch(error => {
+      showNotification("Error resetting device: " + error.message, 'error');
+    });
+}
+
+// ==================== إدارة الحضور ====================
+
+function viewAttendance() {
+  playClickSound();
+  const month = document.getElementById("month-select").value;
+  if (!month) {
+    showNotification("Please select a month first", 'error');
+    return;
+  }
+
+  const ref = database.ref("attendance");
+  ref.once("value", snapshot => {
+    const tbody = document.querySelector("#table-output tbody");
+    tbody.innerHTML = "";
+    
+    const records = [];
+    
+    snapshot.forEach(userSnapshot => {
+      const user = userSnapshot.key;
+      if (user === "security") return; // تخطي حساب الأمن
+      
+      userSnapshot.forEach(dateSnapshot => {
+        const date = dateSnapshot.key;
+        const dateParts = date.split('-');
+        const recordMonth = dateParts[1];
+        if (recordMonth === month) {
+          const data = dateSnapshot.val();
+          
+          let shiftsDetails = '-';
+          if (data.shifts) {
+            if (data.shifts.includes('-')) {
+              const shiftParts = data.shifts.split('-');
+              shiftsDetails = shiftParts.map(s => `Shift ${s}`).join(' + ');
+            } else if (data.shifts !== '0') {
+              shiftsDetails = `Shift ${data.shifts}`;
+            } else {
+              shiftsDetails = 'No valid shift';
+            }
+          }
+          
+          // إضافة حرف S للملاحظة إذا تم التسجيل بواسطة الأمن
+          let notes = '';
+          if (data.securityRegistered) {
+            notes = 'S';
+          } else if (data.manualEntry) {
+            notes = 'M';
+          } else if (data.leave) {
+            notes = 'L';
+          } else if (data.checkIn && data.checkOut) {
+            notes = 'U';
+          }
+          
+          records.push({
+            user,
+            date,
+            checkIn: data.checkIn || '-',
+            checkOut: data.checkOut || '-',
+            workedHours: data.workedHours || '0.00',
+            shiftsDetails: shiftsDetails,
+            notes: notes
+          });
+        }
+      });
+    });
+    
+    records.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    records.forEach(record => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+<td>${record.user}</td>
+<td>${record.date}</td>
+<td>${record.checkIn}</td>
+<td>${record.checkOut}</td>
+<td>${record.workedHours}</td>
+<td>${record.shiftsDetails}</td>
+<td class="attendance-notes ${record.notes}">${record.notes}</td>
+<td>
+  <button class="delete-btn" onclick="deleteEntry('${record.user}','${record.date}')">Delete</button>
+</td>
+`;
+      tbody.appendChild(row);
+    });
+    
+    document.getElementById("attendance-table").classList.remove("hidden");
+    document.getElementById("user-list").classList.add("hidden");
+    document.getElementById("leave-requests-section").classList.add("hidden");
+  });
+}
+
+function deleteEntry(user, date) {
+  playClickSound();
+  if (!confirm(`Are you sure you want to delete this entry?\nUser: ${user}\nDate: ${date}`)) return;
+  
+  const ref = database.ref(`attendance/${user}/${date}`);
+  ref.remove()
+    .then(() => {
+      showNotification("Entry deleted successfully!", 'success');
+      viewAttendance();
+    })
+    .catch(error => {
+      showNotification("Error deleting entry: " + error.message, 'error');
+    });
+}
+
+// ==================== الإدخال اليدوي ====================
+
+function saveManualEntry() {
+  playClickSound();
+  const user = document.getElementById("manual-user-search").value.trim();
+  const checkInDate = document.getElementById("manual-date").value;
+  const checkInTime = document.getElementById("manual-checkin-time").value;
+  const checkOutDate = document.getElementById("manual-date-out").value;
+  const checkOutTime = document.getElementById("manual-checkout-time").value;
+
+  if (!user || !checkInDate || !checkInTime || !checkOutDate || !checkOutTime) {
+    showNotification("Please fill all fields", 'error');
+    return;
+  }
+
+  const inDate = new Date(checkInDate);
+  const outDate = new Date(checkOutDate);
+  const diffDays = Math.floor((outDate - inDate) / (1000 * 60 * 60 * 24));
+  
+  if (diffDays < 0 || diffDays > 1) {
+    showNotification("Check-out date must be the same day as check-in or the next day only", 'error');
+    return;
+  }
+
+  const userRef = database.ref(`users/${user}`);
+  userRef.once("value", snapshot => {
+    if (!snapshot.exists()) {
+      showNotification("User not found in database", 'error');
+      return;
+    }
+
+    const checkInHour = parseInt(checkInTime.split(':')[0]);
+    let operationalDate = checkInDate;
+    
+    if (checkInHour < 8) {
+      const prevDay = new Date(checkInDate);
+      prevDay.setDate(prevDay.getDate() - 1);
+      operationalDate = prevDay.toISOString().split('T')[0];
+    }
+    
+    const operationalDay = new Date(operationalDate).getDay();
+    const availableShifts = calculateShifts(checkInTime, checkOutTime, operationalDay);
+    
+    if (availableShifts.length === 0) {
+      showConfirmationDialog(
+        "Invalid Work Duration",
+        `Your work duration (${checkInTime} - ${checkOutTime}) doesn't match any valid shift pattern. Your attendance will be recorded but not counted in any shift.`,
+        () => {
+          const workedHours = calculateWorkedHoursAdvanced(checkInTime, checkOutTime);
+          const ref = database.ref(`attendance/${user}/${operationalDate}`);
+          
+          ref.update({
+            checkIn: checkInTime,
+            checkOut: checkOutTime,
+            workedHours,
+            shifts: '0',
+            manualEntry: true
+          }).then(() => {
+            showNotification("Entry saved successfully!", 'success');
+            document.getElementById("manual-user-search").value = "";
+            document.getElementById("manual-date").value = "";
+            document.getElementById("manual-checkin-time").value = "";
+            document.getElementById("manual-date-out").value = "";
+            document.getElementById("manual-checkout-time").value = "";
+            document.getElementById("manual-shifts").value = "";
+          }).catch(error => {
+            showNotification("Error saving entry: " + error.message, 'error');
+          });
+        },
+        () => {}
+      );
+      return;
+    }
+
+    showShiftOptions(availableShifts, true).then(selectedShift => {
+      if (!selectedShift) return;
+      
+      const workedHours = calculateWorkedHoursAdvanced(checkInTime, checkOutTime);
+      const ref = database.ref(`attendance/${user}/${operationalDate}`);
+      
+      ref.update({
+        checkIn: checkInTime,
+        checkOut: checkOutTime,
+        workedHours,
+        shifts: selectedShift,
+        manualEntry: true
+      }).then(() => {
+        showNotification("Entry saved successfully!", 'success');
+        document.getElementById("manual-user-search").value = "";
+        document.getElementById("manual-date").value = "";
+        document.getElementById("manual-checkin-time").value = "";
+        document.getElementById("manual-date-out").value = "";
+        document.getElementById("manual-checkout-time").value = "";
+        document.getElementById("manual-shifts").value = "";
+      }).catch(error => {
+        showNotification("Error saving entry: " + error.message, 'error');
+      });
+    });
+  });
+}
+
+// ==================== إحصائيات العمل ====================
+
+async function updateWorkStats(username) {
+  const localTime = await getLocalTime();
+  const today = localTime.date;
+  const currentMonth = new Date().getMonth() + 1;
+
+  // ساعات العمل اليوم
+  const todayRef = database.ref(`attendance/${username}/${today}`);
+  todayRef.once("value", snapshot => {
+    if (snapshot.exists() && snapshot.val().workedHours) {
+      document.getElementById("today-hours").innerText = snapshot.val().workedHours + " hours";
+      if (snapshot.val().shifts) {
+        const shifts = snapshot.val().shifts;
+        let shiftCount = 0;
+        if (shifts.includes('-')) {
+          shiftCount = shifts.split('-').length;
+        } else if (shifts !== '0') {
+          shiftCount = 1;
+        }
+        document.getElementById("today-shifts").innerText = shiftCount;
+      }
+    } else {
+      document.getElementById("today-hours").innerText = "0 hours";
+      document.getElementById("today-shifts").innerText = "0";
+    }
+  });
+
+  // ساعات العمل الشهرية
+  const monthRef = database.ref(`attendance/${username}`);
+  monthRef.once("value", snapshot => {
+    let totalHours = 0;
+    let totalShifts = 0;
+    let totalLeaves = 0;
+    
+    snapshot.forEach(monthSnapshot => {
+      const dateParts = monthSnapshot.key.split('-');
+      const month = parseInt(dateParts[1]);
+      
+      if (month === currentMonth) {
+        if (monthSnapshot.val().leave) {
+          totalLeaves += 1;
+        } else if (monthSnapshot.val().workedHours) {
+          totalHours += parseFloat(monthSnapshot.val().workedHours);
+          if (monthSnapshot.val().shifts) {
+            const shifts = monthSnapshot.val().shifts;
+            if (shifts.includes('-')) {
+              totalShifts += shifts.split('-').length;
+            } else if (shifts !== '0') {
+              totalShifts += 1;
+            }
+          }
+        }
+      }
+    });
+    
+    document.getElementById("month-hours").innerText = totalHours.toFixed(2) + " hours";
+    document.getElementById("month-shifts").innerText = totalShifts;
+    document.getElementById("month-leaves").innerText = totalLeaves;
+  });
+}
+
+// ==================== إدارة الحالة اليومية ====================
+
+async function checkTodayStatus(username) {
+  const localTime = await getLocalTime();
+  const today = localTime.date;
+  
+  const ref = database.ref(`attendance/${username}/${today}`);
+
+  ref.once("value", snapshot => {
+    // إخفاء جميع الأزرار أولاً
+    document.getElementById("check-in-btn").classList.add("hidden");
+    document.getElementById("check-out-btn").classList.add("hidden");
+    document.getElementById("goodbye-message").classList.add("hidden");
+    document.getElementById("request-leave-btn").classList.add("hidden");
+    
+    if (snapshot.exists()) {
+  const data = snapshot.val();
+  
+  if (data.leave) {
+    // الحالة 7: المستخدم في إجازة (Approved Leave)
+    document.getElementById("status-text").innerText = "On approved leave today";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+  
+  } else if (data.manualEntry) {
+    // الحالة 5: الإدمن سجّل دخول أو خروج يدويًا
+    document.getElementById("status-text").innerText = "Attendance registered manually";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-in";
+  
+  } else if (data.securityRegistered) {
+    // 👇 تعديل مهم: التفرقة بين دخول فقط أو دخول + خروج
+    if (data.checkIn && !data.checkOut) {
+      // الأمن سجّل دخول فقط → خلي المستخدم يقدر يعمل خروج بنفسه
+      document.getElementById("check-out-btn").classList.remove("hidden");
+      document.getElementById("status-text").innerText = "Currently checked in (via security)";
+      document.getElementById("status-indicator").className = "status-indicator status-checked-in";
+    } else if (data.checkIn && data.checkOut) {
+      // الأمن سجّل دخول + خروج
+      document.getElementById("goodbye-message").classList.remove("hidden");
+      document.getElementById("status-text").innerText = "Work completed today (via security)";
+      document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+    } else {
+      // fallback
+      document.getElementById("check-in-btn").classList.remove("hidden");
+      document.getElementById("request-leave-btn").classList.remove("hidden");
+      document.getElementById("status-text").innerText = "Currently checked out";
+      document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+    }
+  
+  } else if (data.checkIn && !data.checkOut) {
+    // الحالة 2 أو 3: المستخدم سجّل دخول أو الأمن سجّل دخول
+    document.getElementById("check-out-btn").classList.remove("hidden");
+    document.getElementById("status-text").innerText = "Currently checked in";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-in";
+  
+  } else if (data.checkIn && data.checkOut) {
+    // الحالة 6: المستخدم سجّل دخول + خروج بنفسه
+    document.getElementById("goodbye-message").classList.remove("hidden");
+    document.getElementById("status-text").innerText = "Work completed for today";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+  
+  } else {
+    // الحالة 1: قبل أي تسجيل (بداية اليوم)
+    document.getElementById("check-in-btn").classList.remove("hidden");
+    document.getElementById("request-leave-btn").classList.remove("hidden");
+    document.getElementById("status-text").innerText = "Currently checked out";
+    document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+  }
+
+} else {
+  // الحالة 1: قبل أي تسجيل (بداية اليوم)
+  document.getElementById("check-in-btn").classList.remove("hidden");
+  document.getElementById("request-leave-btn").classList.remove("hidden");
+  document.getElementById("status-text").innerText = "Currently checked out";
+  document.getElementById("status-indicator").className = "status-indicator status-checked-out";
+}
+
+updateWorkStats(username);
+checkLeaveRequestStatus(username);
+  });
+}
+
+// ==================== طباعة التقارير ====================
+
+function printSheet() {
+  playClickSound();
+  const month = document.getElementById("month-select").value;
+  if (!month) {
+    showNotification("Please select a month first", 'error');
+    return;
+  }
+
+  const year = new Date().getFullYear();
+  const monthNames = ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+  const monthName = monthNames[parseInt(month) - 1];
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const userRef = database.ref("users");
+  userRef.once("value", userSnapshot => {
+    const attendanceRef = database.ref("attendance");
+    attendanceRef.once("value", attendanceSnapshot => {
+      // تجميع المستخدمين حسب الأقسام
+      const usersByDepartment = {};
+      
+      userSnapshot.forEach(userData => {
+        const userId = userData.key;
+        if (userId === "test1" || userId === "security") return;
+        
+        const userInfo = userData.val();
+        const department = userInfo.department || "Other Department";
+        
+        if (!usersByDepartment[department]) {
+          usersByDepartment[department] = [];
+        }
+        
+        usersByDepartment[department].push({
+          id: userId,
+          info: userInfo
+        });
+      });
+
+      let printContent = `
+<html>
+<head>
+<title>Attendance Report - ${monthName} ${year}</title>
+<style>
+@media print {
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  .print-page {
+    page-break-after: always;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+  .print-page:last-child {
+    page-break-after: auto;
+  }
+  .print-header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .print-logo {
+    height: 50px;
+    margin-bottom: 5px;
+  }
+  .print-title {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #234f1e;
+  }
+  .print-user-info {
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .print-user-image-container {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    border: 2px solid #234f1e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+  .print-user-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .print-user-name {
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .print-position {
+    font-size: 12px;
+    color: #666;
+    margin-top: 3px;
+    font-style: italic;
+  }
+  .print-department {
+    font-size: 12px;
+    color: #666;
+    margin-top: 3px;
+    font-weight: bold;
+  }
+  .print-month-title {
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 8px;
+    padding: 3px;
+    background-color: #f5f5f5;
+  }
+  .print-table {
+    width: 100%;
+    font-size: 10px;
+    border-collapse: collapse;
+  }
+  .print-table th, .print-table td {
+    padding: 4px;
+    border: 1px solid #ddd;
+    text-align: center;
+  }
+  .print-table th {
+    background-color: #f2f2f2;
+  }
+  .print-summary {
+    margin-top: 10px;
+    padding: 8px;
+    background-color: #f9f9f9;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+  .print-summary-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+  .print-summary-label {
+    font-weight: bold;
+  }
+  .print-summary-value {
+    color: #234f1e;
+  }
+  .print-footer {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 9px;
+    color: #666;
+  }
+  .print-notes {
+    font-size: 9px;
+    margin-top: 3px;
+    color: #666;
+  }
+  .print-absent {
+    color: #f44336;
+  }
+  .print-manual {
+    color: #4CAF50;
+  }
+  .print-leave {
+    color: #2196F3;
+  }
+  .print-security {
+    color: #FF9800;
+  }
+  .signature-line {
+    margin-top: 30px;
+    border-top: 1px solid #000;
+    width: 150px;
+    display: inline-block;
+    text-align: center;
+    padding-top: 3px;
+    font-size: 10px;
+  }
+  /* إزالة الصفحة الزائدة التي تحتوي على معلومات التايم زون فقط */
+  .print-page:has(.print-footer:only-child) {
+    display: none;
+  }
+  /* Styles for statistics page */
+  .print-stats-page {
+    page-break-after: always;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+  }
+  .print-stats-title {
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #234f1e;
+    font-weight: bold;
+  }
+  .print-stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+  }
+  .print-stats-table th, .print-stats-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+  }
+  .print-stats-table th {
+    background-color: #f2f2f2;
+  }
+  .print-notes-section {
+    margin-top: 30px;
+    border: 1px solid #ddd;
+    min-height: 150px;
+    padding: 10px;
+  }
+  .print-signature-section {
+    margin-top: 50px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .print-signature-box {
+    width: 45%;
+    text-align: center;
+  }
+  .print-signature-line {
+    border-top: 1px solid #000;
+    width: 200px;
+    display: inline-block;
+    margin-top: 50px;
+    padding-top: 5px;
+  }
+  .report-footer { 
+    text-align: center; 
+    margin-top: 30px; 
+    font-size: 10px; 
+    color: #666; 
+    border-top: 1px solid #ddd; 
+    padding-top: 10px; 
+  }
+  /* Styles for department cover page */
+  .department-cover {
+    page-break-after: always;
+    padding: 30px;
+    text-align: center;
+    background-color: #f9f9f9;
+    border: 2px solid #234f1e;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+  }
+  .department-cover-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #234f1e;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .department-cover-title-arabic {
+    font-size: 24px;
+    font-weight: bold;
+    color: #234f1e;
+    margin-bottom: 15px;
+  }
+  .department-cover-subtitle {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 15px;
+  }
+  .department-cover-logo {
+    height: 100px;
+    margin-bottom: 20px;
+  }
+  .department-cover-date {
+    font-size: 16px;
+    color: #666;
+    margin-top: 20px;
+  }
+}
+</style>
+</head>
+<body>
+`;
+
+      // إنشاء محتوى لكل قسم
+      for (const [department, users] of Object.entries(usersByDepartment)) {
+        // تحديد اسم القسم بالعربية
+        let departmentArabic = "";
+        switch(department) {
+          case "Production Department":
+            departmentArabic = "قسم الإنتاج";
+            break;
+          case "Warehouse Department":
+            departmentArabic = "قسم المخازن";
+            break;
+          case "Maintenance Department":
+            departmentArabic = "قسم الصيانة";
+            break;
+          case "Quality Department":
+            departmentArabic = "قسم الجودة";
+            break;
+          case "Other Department":
+            departmentArabic = "قسم آخر";
+            break;
+          default:
+            departmentArabic = department;
+        }
+        
+        // إضافة صفحة الغلاف للقسم
+        printContent += `
+  <div class="department-cover">
+    <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="department-cover-logo" />
+    <div class="department-cover-title">${department}</div>
+    <div class="department-cover-title-arabic">${departmentArabic}</div>
+    <div class="department-cover-subtitle">Monthly Attendance Report</div>
+    <div class="department-cover-date">${monthName} ${year}</div>
+  </div>
+`;
+
+        // إضافة صفحات الموظفين في هذا القسم
+        for (const user of users) {
+          const userId = user.id;
+          const userInfo = user.info;
+          const daysInMonth = new Date(year, parseInt(month), 0).getDate();
+          let totalHours = 0;
+          let daysWorked = 0;
+          let totalShifts = 0;
+          let daysAbsent = 0;
+          let daysLeave = 0;
+
+          printContent += `
+  <div class="print-page">
+    <div class="print-header">
+      <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="print-logo" />
+      <h2 class="print-title">Attendance Report</h2>
+      <div class="print-user-info">
+        <div class="print-user-image-container">
+          ${userInfo.image ? 
+            `<img src="${userInfo.image}" class="print-user-image" alt="${userId}" onerror="this.onerror=null;this.parentNode.innerHTML='<i class=\\'fas fa-user\\' style=\\'font-size:30px;color:#ccc;\\'></i>'">` : 
+            '<i class="fas fa-user" style="font-size:30px;color:#ccc;"></i>'}
+        </div>
+        <div class="print-user-name">${userId}</div>
+        ${userInfo.position ? `<div class="print-position">${userInfo.position}</div>` : ''}
+        ${userInfo.department ? `<div class="print-department">${userInfo.department}</div>` : ''}
+      </div>
+      <div class="print-month-title">${monthName} ${year}</div>
+    </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Day</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Hours</th>
+          <th>Shifts</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+`;
+
+          for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = `${year}-${month}-${day.toString().padStart(2, '0')}`;
+            const dateObj = new Date(dateStr);
+            const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+            const isFriday = dayName === 'Fri';
+
+            const attendanceData = attendanceSnapshot.child(`${userId}/${dateStr}`).val();
+            let checkIn = '-';
+            let checkOut = '-';
+            let workedHours = '-';
+            let shifts = '-';
+            let shiftsDetails = '-';
+            let notes = '';
+
+            if (attendanceData) {
+              if (attendanceData.leave) {
+                notes = '<span class="print-leave">L</span>';
+                daysLeave++;
+              } else {
+                checkIn = attendanceData.checkIn || '-';
+                checkOut = attendanceData.checkOut || '-';
+                workedHours = attendanceData.workedHours || '-';
+                shifts = attendanceData.shifts || '-';
+                
+                if (shifts !== '-') {
+                  if (shifts.includes('-')) {
+                    const shiftParts = shifts.split('-');
+                    shiftsDetails = shiftParts.map(s => `S${s}`).join('+');
+                  } else if (shifts !== '0') {
+                    shiftsDetails = `S${shifts}`;
+                  } else {
+                    shiftsDetails = '-';
+                  }
+                }
+
+                if (attendanceData.workedHours) {
+                  totalHours += parseFloat(attendanceData.workedHours);
+                  daysWorked++;
+                  if (attendanceData.shifts) {
+                    if (attendanceData.shifts.includes('-')) {
+                      totalShifts += attendanceData.shifts.split('-').length;
+                    } else if (attendanceData.shifts !== '0') {
+                      totalShifts += 1;
+                    }
+                  }
+                  
+                  if (attendanceData.manualEntry) {
+                    notes += '<span class="print-manual">M</span>';
+                  }
+                  
+                  if (attendanceData.securityRegistered) {
+                    notes += '<span class="print-security">S</span>';
+                  }
+                }
+              }
+            } else {
+              notes = '<span class="print-absent">A</span>';
+              daysAbsent++;
+            }
+
+            printContent += `
+        <tr>
+          <td>${dateStr}</td>
+          <td>${dayName}</td>
+          <td>${checkIn}</td>
+          <td>${checkOut}</td>
+          <td>${workedHours}</td>
+          <td>${shiftsDetails}</td>
+          <td>${notes}</td>
+        </tr>
+`;
+          }
+
+          printContent += `
+      </tbody>
+    </table>
+    <div class="print-footer">
+      Report generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}
+    </div>
+  </div>
+`;
+
+          printContent += `
+  <div class="print-stats-page">
+    <div class="print-header">
+      <img src="https://i.postimg.cc/8P8NDNsr/Screenshot-2025-07-09-185002.png" class="print-logo" />
+      <h2 class="print-stats-title">Monthly Performance Statistics</h2>
+      <div class="print-user-info">
+        <div class="print-user-name">${userId}</div>
+        ${userInfo.position ? `<div class="print-position">${userInfo.position}</div>` : ''}
+        ${userInfo.department ? `<div class="print-department">${userInfo.department}</div>` : ''}
+      </div>
+      <div class="print-month-title">${monthName} ${year}</div>
+    </div>
+    
+    <table class="print-stats-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Worked Days</td>
+          <td>${daysWorked}</td>
+        </tr>
+        <tr>
+          <td>Total Absent Days</td>
+          <td>${daysAbsent}</td>
+        </tr>
+        <tr>
+          <td>Total Leave Days</td>
+          <td>${daysLeave}</td>
+        </tr>
+        <tr>
+          <td>Total Hours Worked</td>
+          <td>${totalHours.toFixed(2)}</td>
+        </tr>
+        <tr>
+          <td>Total Shifts Completed</td>
+          <td>${totalShifts}</td>
+        </tr>
+        <tr>
+          <td>Average Hours Per Day</td>
+          <td>${daysWorked > 0 ? (totalHours / daysWorked).toFixed(2) : '0.00'}</td>
+        </tr>
+      </tbody>
+    </table>
+    
+    <div class="print-notes-section">
+      <p><strong>Notes:</strong></p>
+      <br><br><br><br><br><br>
+    </div>
+    
+    <div class="print-signature-section">
+      <div class="print-signature-box">
+        <div class="print-signature-line"></div>
+        <div>Employee's Signature</div>
+      </div>
+      <div class="print-signature-box">
+        <div class="print-signature-line"></div>
+        <div>HR Manager's Signature</div>
+      </div>
+    </div>
+    
+    <div class="report-footer">
+      Report generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()} | Designed by Ahmed Said Shahin
+  </div>
+  </div>
+`;
+        }
+      }
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 500);
+      showNotification('Print sheet generated successfully', 'success');
+    });
+  });
+}
+// ==================== إدارة النسخ الاحتياطي ====================
+
+function loadBackupSettings() {
+  const ref = database.ref('backupSettings');
+  ref.once("value", snapshot => {
+    if (snapshot.exists()) {
+      const settings = snapshot.val();
+      autoBackupEnabled = settings.enabled !== false;
+      backupTime = settings.time || "00:00";
+      
+      document.getElementById('auto-backup-toggle').checked = autoBackupEnabled;
+      document.getElementById('backup-time').value = backupTime;
+    }
+    
+    scheduleDailyBackups();
+  });
+}
+
+function saveBackupSettings() {
+  playClickSound();
+  const enabled = document.getElementById('auto-backup-toggle').checked;
+  const time = document.getElementById('backup-time').value;
+  
+  const ref = database.ref('backupSettings');
+  ref.set({
+    enabled,
+    time
+  }).then(() => {
+    autoBackupEnabled = enabled;
+    backupTime = time;
+    scheduleDailyBackups();
+    showNotification("Backup settings saved", "success");
+  }).catch(error => {
+    showNotification("Failed to save backup settings: " + error.message, "error");
+  });
+}
+
+// ==================== إدارة تسجيل الدخول ====================
+
+function login() {
+  playClickSound();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const rememberMe = document.getElementById("remember-me").checked;
+  const loginError = document.getElementById("login-error");
+
+  loginError.innerText = "";
+
+  const hiddenPasswordHex = "61646d696e2e313233";
+
+function fromHex(hex) {
+  return hex.match(/.{1,2}/g).map(byte => String.fromCharCode(parseInt(byte, 16))).join('');
+}
+
+if (username === "admin" && password === fromHex(hiddenPasswordHex)) {
+    isAdmin = true;
+    saveRememberMe(username, password, rememberMe);
+    showAdminPanel();
+    showNotification('Admin login successful', 'success');
+    return;
+}
+
+  const ref = database.ref(`users/${username}`);
+  
+  ref.once("value", snapshot => {
+    if (snapshot.exists() && snapshot.val().password === password) {
+      checkDeviceFingerprint(username)
+        .then(() => {
+          saveRememberMe(username, password, rememberMe);
+          showUserScreen(username, snapshot.val());
+          showNotification(`Welcome back, ${username}!`, 'success');
+        })
+        .catch(error => {
+          loginError.innerText = error;
+          showNotification('Login failed: ' + error, 'error');
+        });
+    } else {
+      loginError.innerText = "Invalid username or password. Please try again.";
+      showNotification('Login failed. Invalid credentials', 'error');
+    }
+  });
+}
+
+function showUserScreen(username, userData) {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("user-screen").classList.remove("hidden");
+  document.getElementById("user-name").innerText = username;
+  document.getElementById("displayed-user-name").innerText = username;
+  
+  // عرض المنصب إذا كان موجودًا
+  if (userData.position) {
+    document.getElementById("user-position").textContent = userData.position;
+  }  
+  const userImage = document.getElementById('user-image');
+  const defaultIcon = document.getElementById('default-user-icon');
+  if (userData && userData.image) {
+    userImage.src = userData.image;
+    userImage.onload = function() {
+      userImage.classList.remove('hidden');
+      defaultIcon.classList.add('hidden');
+    };
+    userImage.onerror = function() {
+      userImage.classList.add('hidden');
+      defaultIcon.classList.remove('hidden');
+    };
+  } else {
+    userImage.classList.add('hidden');
+    defaultIcon.classList.remove('hidden');
+  }
+  setTimeout(() => {
+    document.getElementById("welcome-message").classList.add("hidden");
+  }, 5000);
+  checkTodayStatus(username);
+}
+
+function showAdminPanel() {
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("admin-screen").classList.remove("hidden");
+  loadBackupSettings();
+  populateUsersDropdown();
+}
+
+function logout() {
+  playClickSound();
+  document.getElementById("login-screen").classList.remove("hidden");
+  document.getElementById("user-screen").classList.add("hidden");
+  document.getElementById("admin-screen").classList.add("hidden");
+  document.getElementById("security-screen").classList.add("hidden");
+  document.getElementById("password").value = "";
+  document.getElementById("login-error").innerText = "";
+  isAdmin = false;
+  isSecurity = false;
+  showNotification('Logged out successfully', 'info');
+}
+
+// ==================== وظائف مساعدة ====================
+
+function playClickSound() {
+  if (clickSound) {
+    clickSound.currentTime = 0;
+    clickSound.play().catch(e => console.log("Could not play click sound:", e));
+  }
+}
+
+function toggleTheme() {
+  playClickSound();
+  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  localStorage.setItem('theme', currentTheme);
+  
+  const themeIcon = document.getElementById('theme-icon');
+  themeIcon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+  
+  showNotification(`Switched to ${currentTheme} mode`);
+}
+
+function generateDeviceFingerprint() {
+  if (deviceFingerprint) {
+    return deviceFingerprint;
+  }
+  
+  const userAgent = navigator.userAgent;
+  const language = navigator.language;
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const screenResolution = `${window.screen.width}x${window.screen.height}`;
+  const platform = navigator.platform;
+  const hardwareConcurrency = navigator.hardwareConcurrency || 'unknown';
+  
+  const fingerprint = `${userAgent}-${language}-${timezone}-${screenResolution}-${platform}-${hardwareConcurrency}`;
+  
+  deviceFingerprint = btoa(fingerprint);
+  localStorage.setItem('deviceFingerprint', deviceFingerprint);
+  
+  return deviceFingerprint;
+}
+
+function checkDeviceFingerprint(username) {
+  return new Promise((resolve, reject) => {
+    if (isAdmin) {
+      resolve(true);
+      return;
+    }
+    
+    const ref = database.ref(`deviceFingerprints/${username}`);
+  ref.once("value", snapshot => {
+    if (!snapshot.exists()) {
+      ref.set(deviceFingerprint)
+        .then(() => resolve(true))
+        .catch(error => reject(error));
+    } else {
+      if (snapshot.val() === deviceFingerprint) {
+        resolve(true);
+      } else {
+        const tempAccessRef = database.ref(`temporaryAccess/${username}`);
+        tempAccessRef.once("value", tempSnapshot => {
+          if (tempSnapshot.exists() && tempSnapshot.val().allowed) {
+            tempAccessRef.remove();
+            resolve(true);
+          } else {
+            reject("Device mismatch. Please use your registered device or contact admin.");
+          }
+        });
+      }
+    }
+  });
+});
+}
+
+function showConfirmationDialog(title, message, onConfirm, onCancel = null) {
+  playClickSound();
+  const dialog = document.createElement('div');
+  dialog.className = 'confirmation-dialog';
+  dialog.innerHTML = `
+    <div class="dialog-content">
+      <div class="dialog-title">${title}</div>
+      <div class="dialog-message">${message}</div>
+      <div class="dialog-buttons">
+        <button class="dialog-button dialog-button-primary" id="confirm-btn">Confirm</button>
+        <button class="dialog-button dialog-button-secondary" id="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(dialog);
+  
+  document.getElementById('confirm-btn').addEventListener('click', () => {
+    playClickSound();
+    document.body.removeChild(dialog);
+    onConfirm();
+  });
+  
+  document.getElementById('cancel-btn').addEventListener('click', () => {
+    playClickSound();
+    document.body.removeChild(dialog);
+    if (onCancel) onCancel();
+  });
+}
+
+function showShiftOptions(availableShifts, isManual = false) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement('div');
+    dialog.className = 'confirmation-dialog';
+    
+    let shiftsHtml = '';
+    if (availableShifts.length === 0) {
+      shiftsHtml = '<p>No valid shifts detected for your work duration. Please contact admin.</p>';
+    } else {
+      shiftsHtml = `
+        <div class="shift-summary">
+          <div class="shift-summary-title">Available Shifts:</div>
+          ${availableShifts.map(shift => {
+            const shiftText = shift.split('-').map(s => `Shift ${s}`).join(' + ');
+            return `<div class="shift-option" onclick="selectShiftOption(this, '${shift}')">${shiftText}</div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+    
+    dialog.innerHTML = `
+      <div class="dialog-content">
+        <div class="dialog-title">Select Shifts</div>
+        <div class="dialog-message">
+          ${shiftsHtml}
+          <input type="hidden" id="selected-shift" value="">
+        </div>
+        <div class="dialog-buttons">
+          <button class="dialog-button dialog-button-primary" id="confirm-shift-btn" ${availableShifts.length === 0 ? 'disabled' : ''}>Confirm</button>
+          <button class="dialog-button dialog-button-secondary" id="cancel-shift-btn">Cancel</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(dialog);
+    
+    window.selectShiftOption = function(element, shift) {
+      playClickSound();
+      document.querySelectorAll('.shift-option').forEach(opt => {
+        opt.classList.remove('selected');
+      });
+      element.classList.add('selected');
+      document.getElementById('selected-shift').value = shift;
+      document.getElementById('confirm-shift-btn').disabled = false;
+    };
+    
+    document.getElementById('confirm-shift-btn').addEventListener('click', () => {
+      playClickSound();
+      const selectedShift = document.getElementById('selected-shift').value;
+      document.body.removeChild(dialog);
+      resolve(selectedShift);
+    });
+    
+    document.getElementById('cancel-shift-btn').addEventListener('click', () => {
+      playClickSound();
+      document.body.removeChild(dialog);
+      resolve(null);
+    });
+  });
+}
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371e3;
+  const φ1 = lat1 * Math.PI / 180;
+  const φ2 = lat2 * Math.PI / 180;
+  const Δφ = (lat2 - lat1) * Math.PI / 180;
+  const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+            Math.cos(φ1) * Math.cos(φ2) *
+            Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return R * c;
+}
+
+function checkLocation() {
+  return new Promise((resolve, reject) => {
+    if (isAdmin) {
+      resolve(true);
+      return;
+    }
+
+    
+    if (!navigator.geolocation) {
+      reject("Geolocation is not supported by your browser");
+      return;
+    }
+    
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const userLat = position.coords.latitude;
+        const userLon = position.coords.longitude;
+        const distance = calculateDistance(userLat, userLon, factoryLat, factoryLon);
+        
+        if (distance <= allowedDistance) {
+          resolve(true);
+        } else {
+          reject(`You must be within ${allowedDistance}m of the factory to register attendance. Current distance: ${Math.round(distance)}m`);
+        }
+      },
+      (error) => {
+        reject("Unable to retrieve your location: " + error.message);
+      },
+      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+    );
+  });
+}
+
+function timeToMinutes(timeStr) {
+  const [hours, minutes] = timeStr.split(':').map(Number);
+  return hours * 60 + minutes;
+}
+
+async function getLocalTime() {
+  try {
+    const response = await fetch('https://worldtimeapi.org/api/ip');
+    const data = await response.json();
+    
+    const serverTime = new Date(data.utc_datetime);
+    const localTime = new Date();
+    
+    const timeDiff = Math.abs(localTime - serverTime);
+    const validTime = timeDiff < 5 * 60 * 1000;
+    
+    let operationalDate = localTime.toISOString().split('T')[0];
+    if (localTime.getHours() < 8) {
+      const prevDay = new Date(localTime);
+      prevDay.setDate(prevDay.getDate() - 1);
+      operationalDate = prevDay.toISOString().split('T')[0];
+    }
+    
+    return {
+      date: operationalDate,
+      time: localTime.toTimeString().substring(0, 5),
+      valid: validTime
+    };
+  } catch (error) {
+    console.error("Error fetching server time, using local time:", error);
+    const localTime = new Date();
+    let operationalDate = localTime.toISOString().split('T')[0];
+    if (localTime.getHours() < 8) {
+      const prevDay = new Date(localTime);
+      prevDay.setDate(prevDay.getDate() - 1);
+      operationalDate = prevDay.toISOString().split('T')[0];
+    }
+    
+    return {
+      date: operationalDate,
+      time: localTime.toTimeString().substring(0, 5),
+      valid: true
+    };
+  }
+}
+
+function showNotification(message, type = 'info') {
+  Toastify({
+    text: message,
+    duration: 3000,
+    close: true,
+    gravity: "top",
+    position: "center",
+    backgroundColor: 
+      type === 'error' ? "var(--danger-color)" :
+      type === 'success' ? "var(--success-color)" :
+      type === 'warning' ? "var(--warning-color)" :
+      "var(--info-color)",
+    stopOnFocus: true
+  }).showToast();
+}
+
+function checkConnectionStatus() {
+  const connectionStatus = document.getElementById('connection-status');
+  
+  function updateStatus() {
+    if (navigator.onLine) {
+      connectionStatus.className = 'connection-status connected';
+      connectionStatus.innerHTML = '<i class="fas fa-wifi"></i> <span>Connected</span>';
+    } else {
+      connectionStatus.className = 'connection-status disconnected';
+      connectionStatus.innerHTML = '<i class="fas fa-wifi-slash"></i> <span>No Internet</span>';
+    }
+  }
+  
+  window.addEventListener('online', updateStatus);
+  window.addEventListener('offline', updateStatus);
+  updateStatus();
+}
+
+function toggleContent(contentId) {
+  playClickSound();
+  const content = document.getElementById(contentId);
+  content.classList.toggle('active');
+  
+  if (contentId === 'device-content' && content.classList.contains('active')) {
+    viewDeviceManagement();
+  }
+  
+  if (contentId === 'backup-content' && content.classList.contains('active')) {
+    loadBackupSettings();
+  }
+  
+  if (contentId === 'stats-content' && content.classList.contains('active')) {
+    showDashboardStats();
+  }
+  
+  if (contentId === 'manual-entry-section' && content.classList.contains('active')) {
+    populateUsersDropdown();
+  }
+}
+
+function showDashboardStats() {
+  const dashboardStats = document.getElementById('dashboard-stats');
+  dashboardStats.innerHTML = '<p>Loading statistics...</p>';
+  
+  const month = document.getElementById("month-select").value || (new Date().getMonth() + 1).toString().padStart(2, '0');
+  const year = new Date().getFullYear();
+  
+  const userRef = database.ref('users');
+  userRef.once('value', userSnapshot => {
+    const attendanceRef = database.ref('attendance');
+    attendanceRef.once('value', attendanceSnapshot => {
+      const stats = [];
+      
+      userSnapshot.forEach(user => {
+        if (user.key === 'test1') return;
+        
+        let totalHours = 0;
+        let totalShifts = 0;
+        let totalLeaves = 0;
+        
+        attendanceSnapshot.child(user.key).forEach(dateSnapshot => {
+          const dateParts = dateSnapshot.key.split('-');
+          if (dateParts[1] === month && dateParts[0] === year.toString()) {
+            const data = dateSnapshot.val();
+            if (data.leave) {
+              totalLeaves += 1;
+            } else if (data.workedHours) {
+              totalHours += parseFloat(data.workedHours);
+              if (data.shifts) {
+                if (data.shifts.includes('-')) {
+                  totalShifts += data.shifts.split('-').length;
+                } else if (data.shifts !== '0') {
+                  totalShifts += 1;
+                }
+              }
+            }
+          }
+        });
+        
+        stats.push({
+          name: user.key,
+          hours: totalHours,
+          shifts: totalShifts,
+          leaves: totalLeaves
+        });
+      });
+      
+      const sortedByHours = [...stats].sort((a, b) => b.hours - a.hours);
+      const sortedByShifts = [...stats].sort((a, b) => b.shifts - a.shifts);
+      const sortedByLeaves = [...stats].sort((a, b) => b.leaves - a.leaves);
+      
+      let html = `
+        <div class="dashboard-stat-item">
+          <span class="dashboard-stat-label">Month:</span>
+          <span class="dashboard-stat-value">${new Date(year, parseInt(month)-1).toLocaleString('default', { month: 'long' })} ${year}</span>
+        </div>
+        
+        <h4>Top Performers</h4>
+      `;
+      
+      if (sortedByHours.length > 0) {
+        html += `
+          <div class="dashboard-stat-item">
+            <span class="dashboard-stat-label">Most Hours:</span>
+            <span class="dashboard-stat-value">${sortedByHours[0].name} (${sortedByHours[0].hours.toFixed(2)} hours)</span>
+          </div>
+          <div class="dashboard-stat-item">
+            <span class="dashboard-stat-label">Most Shifts:</span>
+            <span class="dashboard-stat-value">${sortedByShifts[0].name} (${sortedByShifts[0].shifts} shifts)</span>
+          </div>
+          
+          <h4>Low Performers</h4>
+          <div class="dashboard-stat-item">
+            <span class="dashboard-stat-label">Least Hours:</span>
+            <span class="dashboard-stat-value">${sortedByHours[sortedByHours.length-1].name} (${sortedByHours[sortedByHours.length-1].hours.toFixed(2)} hours)</span>
+          </div>
+          <div class="dashboard-stat-item">
+            <span class="dashboard-stat-label">Least Shifts:</span>
+            <span class="dashboard-stat-value">${sortedByShifts[sortedByShifts.length-1].name} (${sortedByShifts[sortedByShifts.length-1].shifts} shifts)</span>
+          </div>
+          
+          <h4>Leave Statistics</h4>
+          <div class="dashboard-stat-item">
+            <span class="dashboard-stat-label">Most Leaves:</span>
+            <span class="dashboard-stat-value">${sortedByLeaves[0].name} (${sortedByLeaves[0].leaves} days)</span>
+          </div>
+        `;
+      } else {
+        html += '<p>No attendance data available for this month</p>';
+      }
+      
+      dashboardStats.innerHTML = html;
+    });
+  });
+}
+
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = event => resolve(event.target.result);
+    reader.onerror = error => reject(error);
+    reader.readAsText(file);
+  });
+}
+
+async function getAllAttendanceData() {
+  const snapshot = await database.ref('attendance').once('value');
+  return snapshot.val();
+}
+
+async function getAllUsersData() {
+  const snapshot = await database.ref('users').once('value');
+  return snapshot.val();
+}
+
+async function getAllDevicesData() {
+  const snapshot = await database.ref('deviceFingerprints').once('value');
+  return snapshot.val();
+}
+
+async function getAllLeaveRequestsData() {
+  const snapshot = await database.ref('leaveRequests').once('value');
+  return snapshot.val();
+}
+
+function setupServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register('service-worker.js')
+      .then(() => console.log('Service Worker Registered'))
+      .catch(err => console.log('Service Worker Registration Failed: ', err));
+  }
+}
+
+function checkInstallPromotion() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-container').classList.remove('hidden');
+  });
+
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    playClickSound();
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      console.log(`User response to the install prompt: ${outcome}`);
+      deferredPrompt = null;
+      document.getElementById('install-container').classList.add('hidden');
+    }
+  });
+}
+
+function loadRememberMe() {
+  const rememberMe = localStorage.getItem('rememberMe') === 'true';
+  if (rememberMe) {
+    const savedUsername = localStorage.getItem('username');
+    const savedPassword = localStorage.getItem('password');
+    if (savedUsername && savedPassword) {
+      document.getElementById('username').value = savedUsername;
+      document.getElementById('password').value = savedPassword;
+      document.getElementById('remember-me').checked = true;
+    }
+  }
+}
+
+function saveRememberMe(username, password, remember) {
+  if (remember) {
+    localStorage.setItem('username', username);
+    localStorage.setItem('password', password);
+    localStorage.setItem('rememberMe', 'true');
+  } else {
+    localStorage.removeItem('username');
+    localStorage.removeItem('password');
+    localStorage.setItem('rememberMe', 'false');
+  }
+}
+
+function requestNotificationPermission() {
+  if (!("Notification" in window)) {
+    console.log("This browser does not support notifications.");
+    return;
+  }
+  
+  Notification.requestPermission().then(permission => {
+    if (permission === "granted") {
+      console.log("Notification permission granted");
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(registration => {
+          registration.showNotification('Notifications Enabled', {
+            body: 'You will now receive shift notifications',
+            icon: 'https://i.postimg.cc/8cF15jH1/192.png'
+          });
+        });
+      }
+    }
+  });
+}
+
+function createManifest() {
+  const manifest = {
+    "name": "Food Trip Attendance System",
+    "short_name": "FT Attendance",
+    "description": "Employee Attendance Management System",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#EACEB7",
+    "theme_color": "#EACEB7",
+    "icons": [
+      {
+        "src": "https://i.postimg.cc/8cF15jH1/192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "https://i.postimg.cc/bw0qsXQ2/512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      }
+    ]
+  };
+  
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestURL = URL.createObjectURL(blob);
+  document.querySelector('link[rel="manifest"]').href = manifestURL;
+}
+
+// ==================== تهيئة التطبيق ====================
+
+window.onload = () => {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  const themeIcon = document.getElementById('theme-icon');
+  themeIcon.className = currentTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+  
+  document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+  
+  setTimeout(() => {
+    document.getElementById("main-app").classList.remove("hidden");
+  }, 5000);
+  
+  checkInstallPromotion();
+  
+  deviceFingerprint = generateDeviceFingerprint();
+  document.getElementById('device-info').textContent = `Device ID: ${deviceFingerprint.substring(0, 8)}...`;
+  
+  const now = new Date();
+  const currentMonth = (now.getMonth() + 1).toString().padStart(2, '0');
+  document.getElementById("month-select").value = currentMonth;
+
+  setupServiceWorker();
+  loadRememberMe();
+  getLocalTime();
+  
+  createManifest();
+  requestNotificationPermission();
+  
+  document.getElementById('auto-backup-toggle').addEventListener('change', function() {
+    saveBackupSettings();
+  });
+  
+  document.getElementById('backup-time').addEventListener('change', function() {
+    saveBackupSettings();
+  });
+  
+  scheduleDailyBackups();
+  checkConnectionStatus();
+  
+  document.getElementById('manual-date').addEventListener('change', function() {
+    document.getElementById('manual-date-out').value = this.value;
+  });
+  
+  document.querySelectorAll('button').forEach(button => {
+    button.addEventListener('click', playClickSound);
+  });
+  
+  // إضافة مستخدم تجريبي إذا لم يكن موجودًا
+  const testUserRef = database.ref("users/test1");
+  testUserRef.once("value", snapshot => {
+    if (!snapshot.exists()) {
+      testUserRef.set({ password: "1234", image: "" });
+    }
+  });
+};
+
+</script>
+</body>
+</html>
